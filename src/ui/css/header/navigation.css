@@ -1,0 +1,202 @@
+/* --- Account Pod & Mobile Cyberpunk Bottom Navigation Bar --- */
+.mecha-account-pod {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #38bdf8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.mecha-account-pod:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+}
+.mecha-account-pod .account-chevron {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+/* Mobile cyber navigation elements */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* In-Page Account Section: Hidden on Desktop (used in Mobile Tabbed Mode) */
+#account-view-section {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Hide header account selector pod on mobile viewports since it is available in bottom nav */
+  .mecha-account-pod,
+  #header-account-selector {
+    display: none !important;
+  }
+
+  /* Hide Swap Market button in explorer header on mobile since navigation is in bottom nav */
+  .swap-market-btn,
+  #header-swap-market-btn {
+    display: none !important;
+  }
+
+  /* Hide App / Exchange button in docs header on mobile since navigation is in bottom nav */
+  .nav-link-exchange,
+  .header-nav-link.nav-link-exchange {
+    display: none !important;
+  }
+
+  /* Hide footers completely on mobile screens across main app and explorer */
+  body > footer,
+  footer#app-footer,
+  footer#explorer-footer {
+    display: none !important;
+  }
+
+  /* Mobile Tabbed Mode: Dedicated views per active tab */
+  /* 1. Wallets Tab Active (default) */
+  body.mobile-tab-wallets #wallets-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  body.mobile-tab-wallets #exchange-trading-grid,
+  body.mobile-tab-wallets .exchange-trading-grid,
+  body.mobile-tab-wallets #account-view-section {
+    display: none !important;
+  }
+
+  /* 2. Swap Tab Active */
+  body.mobile-tab-swap #exchange-trading-grid,
+  body.mobile-tab-swap .exchange-trading-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  body.mobile-tab-swap #wallets-grid,
+  body.mobile-tab-swap #account-view-section {
+    display: none !important;
+  }
+
+  /* 3. Account Tab Active */
+  body.mobile-tab-account #account-view-section {
+    display: block !important;
+  }
+  body.mobile-tab-account #wallets-grid,
+  body.mobile-tab-account #exchange-trading-grid,
+  body.mobile-tab-account .exchange-trading-grid {
+    display: none !important;
+  }
+
+  /* Default fallback when no specific mobile tab class is on body */
+  body:not(.mobile-tab-swap):not(.mobile-tab-account) #wallets-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  body:not(.mobile-tab-swap):not(.mobile-tab-account) #exchange-trading-grid,
+  body:not(.mobile-tab-swap):not(.mobile-tab-account) .exchange-trading-grid,
+  body:not(.mobile-tab-swap):not(.mobile-tab-account) #account-view-section {
+    display: none !important;
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(180deg, rgba(17, 21, 31, 0.96) 0%, rgba(9, 12, 18, 0.98) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.85), 0 0 16px rgba(56, 189, 248, 0.12);
+    z-index: 950;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    align-items: center;
+    justify-content: space-around;
+    box-sizing: border-box;
+  }
+
+  .mobile-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 100%;
+    color: #8fa0b5;
+    text-decoration: none;
+    background: none;
+    border: none;
+    padding: 6px 0;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    user-select: none;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-nav-item svg {
+    stroke: #8fa0b5;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.2s ease, filter 0.2s ease;
+  }
+
+  .mobile-nav-item span {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    transition: color 0.18s ease, text-shadow 0.18s ease;
+  }
+
+  .mobile-nav-item:hover {
+    color: #cbd5e1;
+  }
+
+  .mobile-nav-item:hover svg {
+    stroke: #cbd5e1;
+    transform: translateY(-1px);
+  }
+
+  .mobile-nav-item.active,
+  .mobile-nav-item[aria-current="page"] {
+    color: #38bdf8;
+  }
+
+  .mobile-nav-item.active svg,
+  .mobile-nav-item[aria-current="page"] svg {
+    stroke: #38bdf8;
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+  }
+
+  .mobile-nav-item.active span,
+  .mobile-nav-item[aria-current="page"] span {
+    color: #38bdf8;
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+    font-weight: 700;
+  }
+
+  .mobile-nav-item:active {
+    transform: scale(0.95);
+  }
+
+  body.modal-open .mobile-bottom-nav {
+    display: none !important;
+  }
+}
+

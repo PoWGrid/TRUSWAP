@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRUSWAP | P2P Cross-Chain Atomic Swaps (TRU ↔ Base &amp; Solana)</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&display=swap">
+  <script src="/js/qrcode.min.js"></script>
+  <script src="/js/jsqr.min.js"></script>
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/header.css">
+  <link rel="stylesheet" href="/css/cards.css">
+  <link rel="stylesheet" href="/css/modals.css">
+
+  <script>
+    try {
+      if (sessionStorage.getItem('truswap_booted') === '1') {
+        document.documentElement.classList.add('truswap-already-booted');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    html.truswap-already-booted #app-startup-overlay {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Seamless Startup Overlay -->
+  <div id="app-startup-overlay" class="app-startup-overlay">
+    <div class="startup-overlay-content">
+      <div class="startup-logo">TRUSWAP</div>
+      <div class="loader-led-bar">
+        <span class="led-pill led-pill-1 state-solid" id="desk-pill-1"></span>
+        <span class="led-pill led-pill-2 state-solid" id="desk-pill-2"></span>
+        <span class="led-pill led-pill-3 state-solid" id="desk-pill-3"></span>
+        <span class="led-pill led-pill-4 state-solid" id="desk-pill-4"></span>
+      </div>
+      <div class="startup-text" id="startup-overlay-text">Finalizing Session &amp; Ledger...</div>
+    </div>
+  </div>
+
+  <!-- Mecha Cyberpunk Console Header -->
+  <header>
+    <!-- Top Multi-Segment LED Rail -->
+    <div class="mecha-led-rail">
+      <div class="mecha-led-segment led-gold"></div>
+      <div class="mecha-led-segment led-green"></div>
+      <div class="mecha-led-segment led-cyan"></div>
+    </div>
+
+    <!-- Left Vent Grille -->
+    <div class="mecha-vent-grille mecha-vent-left" aria-hidden="true"></div>
+
+    <!-- Main Header Content -->
+    <div class="mecha-header-inner">
+      <!-- Brand -->
+      <div class="mecha-brand">
+        <div class="mecha-brand-info">
+          <div class="mecha-brand-title-row">
+            <span class="mecha-brand-title">TRUSWAP</span>
+            <span class="mecha-brand-version">v1.3.0</span>
+          </div>
+          <span class="mecha-brand-tagline">Atomic P2P Market</span>
+        </div>
+      </div>
+
+      <!-- Telemetry & Status Group -->
+      <div class="mecha-telemetry">
+        <!-- All-in-one Network & Telemetry Pod Display -->
+        <div class="mecha-chain-pod" id="pill-scanner" title="TRU Network Telemetry">
+          <div class="pod-glow-rim top"></div>
+
+          <!-- Node Connection Status -->
+          <div class="chain-pod-section" id="pill-ws" title="Node WebSocket connection status">
+            <span class="status-dot" id="dot-ws"></span>
+            <span class="mecha-online-text" id="text-ws">Connecting</span>
+          </div>
+
+          <div class="chain-pod-divider"></div>
+
+          <!-- TRU Block Height & Explorer (Click to open Explorer) -->
+          <a href="/explorer" class="chain-pod-section chain-pod-clickable" id="header-explorer-btn"
+            title="Open TRU Real-Time Block &amp; Transaction Explorer (/explorer)" style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 6px rgba(0,240,255,0.7));"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span class="chain-badge">TRU</span>
+            <span class="chain-height-val" id="header-chain-status">#...</span>
+          </a>
+
+          <div class="chain-pod-divider"></div>
+
+          <!-- P2P Mesh Peers -->
+          <div class="chain-pod-section" title="P2P Mesh Peers">
+            <span class="chain-peer-dot active" id="dot-scanner" style="display:none;"></span>
+            <span class="chain-peers-text" id="header-peers-badge">0 peers</span>
+          </div>
+
+          <div class="chain-pod-divider"></div>
+
+          <!-- Mempool (Click to open Mempool in Explorer) -->
+          <a href="/explorer?view=mempool" class="chain-pod-section chain-pod-clickable chain-pod-mempool" id="pill-mempool"
+            title="Open TRU Mempool in Explorer" style="text-decoration: none; color: inherit;">
+            <span class="mempool-pod-label">Mempool:</span>
+            <span id="header-mempool-count" class="mempool-pod-val">0 txs</span>
+          </a>
+
+          <div class="pod-glow-rim bottom"></div>
+        </div>
+
+        <!-- Account Manager Pod -->
+        <div class="mecha-account-pod" id="header-account-selector" onclick="openAccountManagerModal()" title="Manage & Switch Accounts">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 2px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span class="account-name" id="header-account-name">Account 1</span>
+          <span class="account-chevron">▾</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Vent Grille -->
+    <div class="mecha-vent-grille mecha-vent-right" aria-hidden="true"></div>
+  </header>
+

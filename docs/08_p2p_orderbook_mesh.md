@@ -1,214 +1,75 @@
-# Chapter 8: P2P Orderbook Mesh & WebSocket Relay
+# 8. P2P Orderbook Mesh
 
-This chapter explains how trade orders are shared across the network without central matchmaking servers, written for both general users and network engineers.
+TRUSWAP coordinates open bids/asks and swap matching signals through a stateless relay WebSocket orderbook while validating all HTLC state independently on-chain.
 
----
+## Relay Endpoint & Sync Profiles
 
-## 1. How the Orderbook Works (For Beginners)
+- **Default Relay Endpoint:** `wss://tru.powgrid.xyz/orderbook`
+- **Desktop/Mobile Clients (`RelayClient`):** Client nodes ignore `RelayMode` and always keep a persistent WebSocket subscription to the relay orderbook (`src/relay/client/worker.rs`), connecting with RFC 8305 Happy Eyeballs dual-stack IPv6/IPv4 staggered racing (`src/relay/ws_connect.rs`) so broken or blackholed IPv6 routes fail over to IPv4 automatically.
+- **Relay `--standard` / `--blazing` Profile:** Configures `--relay` servers with `max_relay_clients = 5,000` and runs the relay's upstream Base/Solana verification watchers in `5`-second HTTP polling mode (`--blazing` is a legacy alias).
+- **Relay `--highload` / `--ultrablazing` Profile:** Elevates `--relay` server `max_relay_clients` to `100,000` and enables persistent upstream WebSocket streaming on Base/Solana watchers (`--ultrablazing` is a legacy alias). On Linux, `tune_kernel_limits()` raises `RLIMIT_NOFILE` up to `1,048,576` unconditionally whenever `--relay` launches (`src/relay/mod.rs`).
 
-### What is an Orderbook?
-An **orderbook** is an open board displaying active trade offers:
-- *"Alice wants to sell 500 TRU at $0.05 each ($25.00 USDC total)."*
-- *"Bob wants to buy 1,000 TRU at $0.05 each ($50.00 USDC total)."*
+## WebSocket Client Protocol (`src/relay/protocol.rs`)
 
-When you use TRUSWAP, you can either pick an existing offer from the list to trade immediately (**Taker**), or publish your own offer for others to accept (**Maker**).
-
-### What is an Orderbook Relay?
-Because users trade from home Wi-Fi or mobile phones where incoming connections are often blocked by routers or firewalls:
-- **Relays act like public message boards**: You connect to a relay over a standard outbound web connection (WebSocket), the same way you load any website.
-- When you create an order, you sign it on your device and send it to the relay.
-- The relay broadcasts your order to every connected user in real time.
-
-### Can a Relay Steal Your Money?
-**No. A relay never has custody of any funds or private keys.**
-- The relay only transmits text messages containing signed order parameters in JSON format.
-- When another user clicks your order to trade, the actual swap happens directly between your two devices and the respective blockchain smart contracts/scripts.
-- Even if a relay is hacked or goes offline, your funds remain secure in your local wallet.
-
-### How Does the Relay Prevent Spam and Fake Orders?
-Anyone could try to spam a message board with fake orders like *"I want to sell 10,000,000 TRU."* TRUSWAP relays prevent this through two automated checks:
-1. **UtxoGuard**: If you post an order to sell TRU, the relay checks the TRU blockchain. If your wallet address does not actually own those unspent coins, the order is rejected.
-2. **BaseWatcher**: If you post an order to buy TRU with USDC, the relay checks Base to confirm you hold the required USDC balance and have approved the HTLC contract.
-
-### What Protocol is Used?
-- **Between the UI and the Local App**: Communication is **100% standard JSON** over local WebSocket (`ws://127.0.0.1:8899/ws`). The frontend sends readable JSON action commands and receives JSON event updates.
-- **Between the App and the Public Relay**: Communication is also **100% standard JSON over WebSockets** (`wss://.../orderbook`). Orders, cancellations, and orderbook snapshots are transmitted as UTF-8 JSON text messages.
-
----
-
-## 2. Relay Architecture
-
-<div class="cyber-diagram-box">
-  <div class="diagram-title-bar">
-    <span class="diagram-tag">ORDERBOOK RELAY</span>
-    <span class="diagram-heading">Maker-Taker WebSocket Architecture</span>
-  </div>
-
-  <div class="flow-steps">
-    <div class="flow-step node-tru">
-      <div class="flow-step-num">1</div>
-      <div class="flow-step-content">
-        <div class="flow-step-title">MAKER (Alice: Desktop)</div>
-        <div class="flow-step-desc">Submits Signed <code>SELL_TRU</code> Order with UTXO ownership proof via WebSocket</div>
-      </div>
-    </div>
-
-    <div class="flow-connector">▼ WebSocket (JSON Text Frames)</div>
-
-    <div class="diagram-node node-app">
-      <div class="node-badge">⚡ TRUSWAP ORDERBOOK RELAY SERVICE</div>
-      <div class="node-title">Verification & In-Memory Matching</div>
-      <div class="node-tags-grid">
-        <div class="feature-tag">ConnectionGuard (Per-IP limits)</div>
-        <div class="feature-tag">UtxoGuard (Live PoW UTXO check)</div>
-        <div class="feature-tag">BaseWatcher (Base USDC check)</div>
-        <div class="feature-tag">In-Memory Book (Instant match)</div>
-      </div>
-    </div>
-
-    <div class="flow-connector">▼ Real-time JSON Broadcast Event Stream</div>
-
-    <div class="flow-step node-base">
-      <div class="flow-step-num">2</div>
-      <div class="flow-step-content">
-        <div class="flow-step-title">TAKER (Bob: Android)</div>
-        <div class="flow-step-desc">Receives instant orderbook update, clicks Swap, and locks Base USDC in BaseHTLC</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-### Relay Capacity Profiles:
-Relay operators can select an operating profile based on intended server scale:
-- **Standard Profile** (`--blazing`): Default setting for personal nodes and smaller networks (supports up to 5,000 concurrent client streams).
-- **High-Capacity Server Profile** (`--ultrablazing`): Setting for public relay infrastructure. Automatically configures Linux operating system limits (`tune_kernel_limits()`) to 1,048,576 file descriptors to handle high connection volume.
-
----
-
-## 3. Cryptographic Order Structure (`src/relay/protocol.rs`)
-
-Orders submitted to a relay are cryptographically signed by the creator using standard JSON payloads:
+Client messages serialize using adjacently tagged JSON (`#[serde(tag = "action", content = "payload")]`):
 
 ```json
 {
-  "order_id": "8a3f91c2...64hex",
-  "side": "SELL_TRU",
-  "amount_tru": 500.0,
-  "amount_usdc": 25.0,
-  "price": 0.05,
-  "hash160_hex": "3f91c28a...40hex",
-  "timelock": 1790900000,
-  "maker_tru_address": "T...",
-  "maker_tru_pubkey": "03a1b2...",
-  "maker_base_address": "0x1111111111111111111111111111111111111111",
-  "signature_base": "0x4b2c...",
-  "signature_tru": null,
-  "created_at": 1790800000,
-  "is_matched": false
+  "action": "SubmitOrder",
+  "payload": {
+    "order_id": "a1b2c3d4-0001-4000-8000-000000000001",
+    "side": "SELL_TRU",
+    "amount_tru": 100.0,
+    "amount_usdc": 10.0,
+    "hash160_hex": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "timelock": 1760000000,
+    "maker_tru_address": "T...",
+    "maker_tru_pubkey": "02...",
+    "maker_base_address": "0x...",
+    "chain": "base",
+    "signature_base": "0x...",
+    "signature_tru": "..."
+  }
 }
 ```
 
-### Order Verification Rules:
-1. **Base Signature Verification**: The relay runs ECDSA `ecrecover` on `signature_base` using the EIP-191 personal sign standard. The recovered address must match `maker_base_address`.
-2. **TRU Signature Verification**: If `signature_tru` is provided, the relay verifies the SECP256k1 signature against `maker_tru_address`.
-3. **Payload Immutability**: `order_id` is computed from the order fields. Modifying amounts, prices, addresses, or timelocks breaks the signature and causes the order to be rejected.
+| `action` Variant | Purpose | Key Fields |
+| --- | --- | --- |
+| `SubmitOrder` | Publish signed maker order to orderbook | `order_id`, `side` (`"SELL_TRU"` / `"BUY_TRU"`), `chain` (`"base"` / `"solana"`), `amount_tru`, `amount_usdc`, `hash160_hex`, `timelock`, `maker_tru_address`, `maker_tru_pubkey`, `maker_base_address` / `maker_solana_address`, `created_at` (optional), chain & TRU signatures |
+| `TakeOrder` | Signal taker intent against an open maker order | `order_id`, `chain`, `taker_tru_address`, `taker_tru_pubkey`, `taker_base_address` / `taker_solana_address`, `signature_base` / `signature_solana` / `signature_tru` |
+| `CancelOrder` | Remove active open order prior to lock | `order_id`, `chain`, `maker_base_address`, `maker_solana_address`, `maker_tru_address` (optional), signatures (`signature_base`, `signature_solana`, `signature_tru`) |
+| `UpsertSwapBackup` | Store/update client-encrypted `SwapRecord` backup on relay | `owner_address`, `record_id`, `updated_at`, `terminal`, `ciphertext_b64`, `nonce_b64`, `domain`, `signature_tru` |
+| `FetchSwapBackups` | Query encrypted `SwapRecord` backups owned by TRU address | `owner_address`, `timestamp`, `domain`, `signature_tru` |
+| `Ping` / `Heartbeat` | Keep-alive (`{"action":"Ping"}`, no payload) and signed maker liveness updates | Optional signed maker addresses (`maker_base_address`, `maker_solana_address`, `maker_tru_address`) & `timestamp` |
 
----
+## E2EE Zero-Trust Swap Backup Sync (`src/wallet/keystore/backup.rs`, `src/relay/state/backups.rs`)
 
-## 4. Relay Messaging Protocol (JSON over WebSockets)
+TRUSWAP automatically mirrors encrypted per-swap recovery records (`BackupSwapPayloadV1`) to the relay so users can recover in-progress swaps cleanly from their mnemonic after reinstalling or switching devices:
 
-All communication between clients and the relay mesh uses human-readable, UTF-8 JSON text messages:
+- **Client-Side Derivation & AEAD:** `derive_backup_keys` derives separate encryption (`TRUSWAP_BACKUP_AEAD_KEY_V1`) and tag (`TRUSWAP_BACKUP_TAG_KEY_V1`) subkeys via HMAC-SHA256 from each account's TRU private key, relay domain, and compressed pubkey. Records are stored under an unlinkable 32-hex blinded slot `record_id` and encrypted with Deflate + AES-256-GCM (`AAD = "TRUSWAP_BACKUP_V1|<owner>|<record_id>|<domain>"`), preserving secrets, timelocks, `counterparty_pubkey`, and counter-chain lock hints without exposing plaintext to the relay.
+- **Sliding-Window Pacing & Rate Caps:** Client sync (`src/relay/client/sync_backups.rs`) sends at most `MAX_BACKUPS_PER_SYNC_BATCH = 8` updates per tick and caps sends at `MAX_BACKUPS_PER_WINDOW = 24` per `11 s` sliding window, staying under relay limits (`32` upserts/`10 s` per owner, `64` per IP; `16`/`32` for fetches, with non-loopback IPv6 normalized to `/64`).
+- **Relay Retention & Persistence (`swap_backups.dat`):** The relay debounces encrypted backup persistence (`10,000 ms`) to `swap_backups.dat` and retains active swap backups for `60` days (`ACTIVE_BACKUP_TTL_SECS`) and terminal swaps for `14` days (`TERMINAL_BACKUP_TTL_SECS`), bounded globally (`MAX_BACKUP_OWNERS = 25,000` `(owner_norm, domain)` pairs, `MAX_BACKUPS_PER_OWNER = 256`, `MAX_TOTAL_BACKUP_ENTRIES = 50,000`, `MAX_BACKUP_CIPHERTEXT_B64_LEN = 4,096`).
 
-### Client Commands (`ClientMessage`):
-- **Submit Order**:
-  ```json
-  {
-    "action": "SubmitOrder",
-    "payload": {
-      "order_id": "8a3f...",
-      "side": "SELL_TRU",
-      "amount_tru": 500.0,
-      "amount_usdc": 25.0,
-      "hash160_hex": "3f91...",
-      "timelock": 1790900000,
-      "maker_tru_address": "T...",
-      "maker_base_address": "0x...",
-      "signature_base": "0x..."
-    }
-  }
-  ```
-- **Cancel Order**:
-  ```json
-  {
-    "action": "CancelOrder",
-    "payload": {
-      "order_id": "8a3f...",
-      "maker_base_address": "0x...",
-      "signature_base": "0x..."
-    }
-  }
-  ```
-- **Take Order**:
-  ```json
-  {
-    "action": "TakeOrder",
-    "payload": {
-      "order_id": "8a3f...",
-      "taker_base_address": "0x...",
-      "taker_tru_address": "T...",
-      "signature_base": "0x..."
-    }
-  }
-  ```
-- **Ping / Liveness**:
-  ```json
-  {
-    "action": "Ping"
-  }
-  ```
+## Relay vs Node UI Separation
 
-### Relay Broadcast Events (`RelayBroadcastEvent`):
-- **Orderbook Snapshot**: Pushed immediately when a client connects, containing all currently active orders, server timestamp, and operational mode.
-- **Order Added**: Broadcast when a verified order is submitted to the book.
-- **Order Removed**: Broadcast when an order is cancelled by its maker or taken by a counterparty.
-- **Order Matched**: Broadcast to notify participants that a taker has initiated the atomic swap escrow.
-- **Pong**: Heartbeat reply confirming connection health.
-- **Error**: Returned when an invalid payload or unauthorized action occurs:
-  ```json
-  {
-    "event": "Error",
-    "data": {
-      "code": "INVALID_SIGNATURE",
-      "message": "Recovered address does not match maker_base_address"
-    }
-  }
-  ```
+When started with `--relay`, `serve_relay_explorer` (`src/relay/server/explorer.rs`, wrapping `apply_relay_explorer_overrides` in `src/api/routes/assets.rs`) adapts the explorer UI:
 
----
+- Adds `<body data-relay="true">` and hides client wallet/trading navigation elements (`#header-swap-market-btn`, `.swap-market-btn`, `#footer-book-dot`, `#footer-book-link`, `#mobile-bottom-nav`).
+- `create_relay_router` (`src/relay/server/mod.rs`) exposes `/orderbook`, health checks (`/orderbook/health`, `/health`), `/explorer*` endpoints (`/explorer/api/{stats,explorer/stats,search,explorer/search,blocks,chain/blocks,transactions,block/:query,tx/:txid,mempool}`), and `/api/{explorer/stats,explorer/search,blocks,chain/blocks,transactions,block/:query,tx/:txid,mempool}`, without `/`, `/docs`, `/ws`, local wallet keystores, `/explorer/api/address/:address/utxos`, or broadcast routes.
 
-## 5. Network Connectivity & Firewall Traversal
+## Relay Anti-Griefing & Connection Limits (`src/relay/protection.rs`)
 
-- **Standard Outbound Ports**: Clients connect over outbound TCP ports `80` (`ws://`) or `443` (`wss://`), allowing the app to function on standard home broadband, office networks, and mobile data (4G/5G).
-- **No Port Forwarding**: Users do not need to configure router settings, UPnP, or dynamic DNS to trade.
-- **Auto-Reconnect**: The client automatically reconnects with exponential backoff if a connection drops during network changes.
+- **Per-IP Concurrency & Cooldown Caps:** Enforces `MAX_CONCURRENT_PER_IP = 64` simultaneous WebSocket connections for non-loopback peers (`MAX_CONCURRENT_LOOPBACK_IP = 256` on loopback) and a `16,384`-byte frame cap. `SUBMISSION_COOLDOWN_MILLIS` (`500 ms`) throttles per verified maker spending wallet address, while `TAKE_COOLDOWN_MILLIS` (`500 ms`) throttles both taker wallet addresses and normalized non-loopback client IPs.
+- **Reverse Proxy IP Extraction (`src/relay/server/ws_ip.rs`):** When running `--relay` behind a reverse proxy on loopback/RFC1918 subnets or Cloudflare, set `TRUSWAP_TRUST_PRIVATE_PROXY=1` (trusts `X-Forwarded-For` from private/loopback proxy peers) or `TRUSWAP_TRUST_CF_HEADER=1` (`CF-Connecting-IP`) so per-IP rate limits and cooldowns isolate real clients rather than throttling the proxy IP.
+- **IP-Level Abandonment Penalties (`src/relay/state/matching/reap.rs`):** Rotating pubkeys from the same non-loopback IP cannot bypass reservation-griefing penalties; reaching abandoned unmatched reservations within a 1-hour window (`>= 2` BuyTRU / `>= 3` SellTRU) triggers progressive IP cooldowns (up to `8x` base penalty duration).
 
----
+## Local Orderbook REST APIs
 
-## 6. How the Orderbook Appears in the User Interface
-
-The P2P orderbook relay mesh feeds directly into the interactive Exchange Trading Cockpit on `http://127.0.0.1:8899`:
-
-1. **Spot Limit Order (Top Card)**:
-   - **`[Buy TRU]` / `[Sell TRU]` Direction Switcher**: Toggle your trade intent with a single click.
-   - **Available Balance**: Reflects spendable funds in your local vault (Base USDC for buying, TRU for selling).
-   - **Price per 1 TRU**: Set your limit price in USDC. Click the **Best Price** hint to automatically fill the lowest current ask or highest bid.
-   - **Interactive Percentage Sliders (`25%`, `50%`, `75%`, `100%`)**: Smooth sliders with snap marks allow precise allocation of your available vault balance without typing numbers manually.
-   - **Dynamic Action Button**: Reads `Enter Amount & Price` when inputs are empty, updating automatically to `Buy TRU` or `Sell TRU` once amounts are specified. Clicking signs the order with your local private key and pushes it to the relay via WebSocket.
-
-2. **TRU / USDC Spot (Bottom Orderbook Terminal)**:
-   - **`📊 Book` Tab**: Unified orderbook view showing market spread and depth.
-   - **`🔴 Asks` Tab**: Lists open sell offers. To buy TRU immediately, click **[Swap]** on any row to open the Take Order Modal.
-   - **`🟢 Bids` Tab**: Lists open buy offers. To sell TRU immediately, click **[Swap]** to accept the offer.
-   - **`🔄 In-Progress` Tab**: Real-time tracker for executing atomic swaps. Active trades display step badges (e.g. `Locking TRU`, `Confirming`, `Claiming`). Clicking any trade opens the **Automation Audit Modal** with live terminal telemetry.
-   - **`📜 History` Tab**: Log of settled swaps and verified on-chain HTLC contracts.
-   - **Order Cancellation**: If you posted an active order, it shows a red **[Cancel]** button in the table so you can withdraw it from the relay at any time. All updates sync instantly across clients via JSON WebSockets without page reloads.
+| Route | Method | Description |
+| --- | --- | --- |
+| `/api/orderbook` | `GET` | Public snapshot of visible orders |
+| `/api/orderbook/create` | `POST` | Submit new swap order (`require_auth`) |
+| `/api/orderbook/take` | `POST` | Accept an open order (`require_auth`) |
+| `/api/orderbook/cancel` | `POST` | Cancel own order (`require_auth`) |
+| `/api/orderbook/import` | `POST` | Import external order payload (`require_auth`) |
+| `/api/orderbook/match` | `POST` | Trigger local swap state binding (`require_auth`) |

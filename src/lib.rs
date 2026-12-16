@@ -1,3 +1,5 @@
+#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
+
 pub mod api;
 pub mod chains;
 pub mod config;
@@ -35,9 +37,6 @@ pub mod orderbook {
 }
 pub mod swap_engine {
     pub use crate::swap::engine::*;
-}
-pub mod ws_codec {
-    pub use crate::api::codec::*;
 }
 pub mod server {
     pub use crate::api::*;

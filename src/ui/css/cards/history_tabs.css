@@ -1,0 +1,299 @@
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--card-border);
+  transition: all 0.3s;
+}
+
+.step-item.active {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 240, 255, 0.05);
+}
+
+.step-item.completed {
+  border-color: var(--accent-green);
+  background: rgba(0, 230, 118, 0.05);
+}
+
+.step-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+}
+
+.step-item.active .step-number {
+  background: var(--accent-cyan);
+  color: #07090e;
+}
+
+.step-item.completed .step-number {
+  background: var(--accent-green);
+  color: #07090e;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.step-desc {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+/* ==========================================================================
+   Professional Exchange Layout & Dual Orderbook Cockpit
+   ========================================================================== */
+
+.exchange-trading-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.exchange-trading-grid > * {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Sub-headers for Dual Orderbook sections */
+.ob-sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.ob-sub-header.asks-header {
+  background: rgba(244, 63, 94, 0.08);
+  color: #f43f5e;
+  border-bottom: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+.ob-sub-header.bids-header {
+  background: rgba(0, 230, 118, 0.08);
+  color: #00e676;
+  border-top: 1px solid rgba(0, 230, 118, 0.25);
+  border-bottom: 1px solid rgba(0, 230, 118, 0.25);
+}
+
+/* Orderbook Spread Bar */
+.ob-spread-row td {
+  padding: 7px 12px !important;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 50%, rgba(15, 23, 42, 0.9) 100%) !important;
+  border-top: 1.5px solid rgba(0, 240, 255, 0.3) !important;
+  border-bottom: 1.5px solid rgba(0, 240, 255, 0.3) !important;
+}
+
+.ob-spread-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.ob-spread-price {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ob-spread-unit {
+  font-size: 0.74rem;
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.ob-spread-info {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.ob-spread-network {
+  font-size: 0.72rem;
+  color: var(--tru-gold);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+/* Depth Bar Fills & Price Styling */
+.ob-cell-price {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-align: left !important;
+  padding-left: 12px !important;
+  min-inline-size: 0;
+}
+
+.ob-net-badge {
+  font-size: 0.62rem;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+  line-height: 1.25;
+}
+
+.ob-net-sol {
+  background: rgba(20, 241, 149, 0.15);
+  border: 1px solid rgba(20, 241, 149, 0.4);
+  color: #14F195;
+}
+
+.ob-net-base {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+}
+
+.ob-cell-amount {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.ob-cell-total {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #5d93ff;
+}
+
+.depth-bar-fill {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.28;
+  transition: width 0.3s ease;
+}
+
+.depth-fill-ask {
+  background: #f43f5e;
+}
+
+.depth-fill-bid {
+  background: #00e676;
+}
+
+.price-val {
+  position: relative;
+  z-index: 1;
+}
+
+.ob-price-ask .price-val {
+  color: #f43f5e;
+}
+
+.ob-price-bid .price-val {
+  color: #00e676;
+}
+
+.ob-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ob-row td {
+  padding: 5px 12px !important;
+  vertical-align: middle !important;
+}
+
+.ob-row:hover td {
+  background: rgba(0, 240, 255, 0.08) !important;
+}
+
+.ob-empty-row td {
+  padding: 14px !important;
+  color: var(--text-dim) !important;
+  font-size: 0.74rem !important;
+  text-align: center !important;
+}
+
+.ob-btn-trade {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1.2;
+}
+
+.ob-btn-trade.ob-btn-buy {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.3);
+}
+
+@media (max-width: 600px) {
+  .orderbook-table thead th {
+    padding: 6px 2px !important;
+    font-size: 0.56rem !important;
+    letter-spacing: 0 !important;
+  }
+
+  .orderbook-table .ob-row td {
+    padding: 5px 4px !important;
+  }
+
+  .orderbook-table .ob-row td.ob-cell-price {
+    padding-left: 6px !important;
+    padding-right: 4px !important;
+    gap: 4px;
+    font-size: 0.74rem;
+  }
+
+  .ob-net-badge {
+    font-size: 0.56rem;
+    padding: 1px 3px;
+  }
+
+  .orderbook-table .ob-btn-trade {
+    padding: 3px 7px !important;
+    font-size: 0.68rem !important;
+  }
+}

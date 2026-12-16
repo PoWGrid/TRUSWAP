@@ -1,0 +1,240 @@
+
+.tracker-deal-badge-side.side-buy {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.tracker-deal-badge-side.side-sell {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.tracker-deal-amounts {
+  font-family: var(--font-mono);
+  font-size: clamp(0.76rem, 3.2vw, 0.90rem);
+  font-weight: 800;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px 6px;
+  overflow: hidden;
+}
+
+.tracker-amt-item {
+  white-space: nowrap;
+}
+
+.tracker-token {
+  color: #94a3b8;
+  font-size: 0.74rem;
+}
+
+.tracker-amt-sep {
+  color: #64748b;
+  margin: 0 1px;
+}
+
+.tracker-deal-rate {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tracker-deal-timer {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #f59e0b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Progress Card Container - separates labels from bar track to avoid mobile overlap */
+.tracker-progress-card {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+}
+
+.tracker-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.tracker-progress-headline {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tracker-progress-subtext {
+  font-family: var(--font-mono);
+  font-size: 0.70rem;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tracker-progress-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.tracker-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.tracker-progress-fill.bar-confirming {
+  background: linear-gradient(90deg, #0284c7 0%, #00f0ff 60%, #f59e0b 100%);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+}
+
+.tracker-progress-fill.bar-safe {
+  background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+}
+
+.tracker-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: trackerShimmer 2.2s infinite;
+}
+
+/* Stepper pipeline pills */
+.tracker-pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tracker-pipe-step {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 72px;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.tracker-step-meta-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.tracker-pipe-step.step-completed {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.tracker-pipe-step.step-active {
+  background: rgba(0, 240, 255, 0.12);
+  border-color: rgba(0, 240, 255, 0.5);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+}
+
+.tracker-pipe-step.step-pending {
+  opacity: 0.5;
+}
+
+.tracker-step-title {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.tracker-pipe-step.step-completed .tracker-step-title {
+  color: #34d399;
+}
+
+.tracker-pipe-step.step-active .tracker-step-title {
+  color: #38bdf8;
+}
+
+.tracker-step-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* Footer details with action buttons */
+.tracker-deal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.75rem;
+  box-sizing: border-box;
+}
+
+.tracker-footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.tracker-footer-meta .tracker-hash-label {
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.4px;
+}
+
+.tracker-footer-meta .tracker-hash-val {
+  color: #e2e8f0;
+  font-weight: 700;
+}

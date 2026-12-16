@@ -135,6 +135,16 @@ body {
   box-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
 }
 
+@media (max-width: 768px) {
+  .toast-msg {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    left: 16px;
+    right: 16px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+}
+
 footer {
   margin-top: auto;
   padding: 24px;
@@ -142,4 +152,16 @@ footer {
   font-size: 0.8rem;
   color: var(--text-dim);
   border-top: 1px solid var(--card-border);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }

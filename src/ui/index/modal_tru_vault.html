@@ -1,0 +1,260 @@
+
+  <!-- Vault Manager Modal -->
+  <div class="modal-backdrop" id="vault-modal">
+    <div class="modal-card">
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" id="vtab-btn-deposit" onclick="switchVaultTab('deposit')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <path d="M17 7L7 17M7 7v10h10" />
+          </svg>
+          Deposit
+        </button>
+        <button class="modal-tab-btn" id="vtab-btn-withdraw" onclick="switchVaultTab('withdraw')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <path d="M7 17L17 7M7 7h10v10" />
+          </svg>
+          Withdraw
+        </button>
+        <button class="modal-tab-btn" id="vtab-btn-utxos" onclick="switchVaultTab('utxos')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffb800" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="18" cy="6" r="3" />
+            <circle cx="12" cy="18" r="3" />
+            <line x1="8.5" y1="7.5" x2="15.5" y2="7.5" />
+            <line x1="7.5" y1="8.5" x2="10.5" y2="15.5" />
+            <line x1="16.5" y1="8.5" x2="13.5" y2="15.5" />
+          </svg>
+          <span id="vtab-utxos-label">UTXO Tracker</span>
+        </button>
+        <button class="modal-tab-btn" id="vtab-btn-export" onclick="switchVaultTab('export')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          Export Keys
+        </button>
+        <button type="button" class="modal-tab-close-btn" id="vault-modal-close-btn" onclick="closeVaultModal()" title="Close (Esc)" aria-label="Close TRU Vault modal">&times;</button>
+      </div>
+
+      <!-- Tab: Deposit -->
+      <div class="modal-tab-pane active" id="vtab-pane-deposit">
+        <div class="vault-pane-inner">
+          <div class="mecha-qr-frame">
+            <div id="vault-qrcode" class="mecha-qr-canvas"></div>
+          </div>
+
+          <div style="width: 100%;">
+            <div class="mecha-field-label">Your TRU Address (<span id="tru-deposit-net-label">Mainnet</span>)</div>
+            <div class="mecha-addr-track">
+              <span class="mecha-addr-code" id="modal-tru-address">Loading...</span>
+              <button class="mecha-copy-btn" onclick="copyTruAddress()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="mecha-info-slot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>Incoming deposits are automatically detected from the network and credited into your UTXO set.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Withdraw -->
+      <div class="modal-tab-pane" id="vtab-pane-withdraw">
+        <div class="vault-pane-inner">
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="input-group" style="margin-bottom: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <label class="mecha-field-label" for="modal-withdraw-dest" style="margin-bottom: 0;">Destination TRU Address</label>
+                <div class="addr-header-actions">
+                  <button type="button" class="addr-action-btn" onclick="pasteAddress('modal-withdraw-dest')" title="Paste TRU address from clipboard">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                      <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                    </svg>
+                    <span>Paste</span>
+                  </button>
+                  <button type="button" class="addr-action-btn" onclick="openQrScanner('modal-withdraw-dest', 'TRU')" title="Scan QR Code with Camera">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+                      <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                      <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+                      <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                      <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+                    </svg>
+                    <span>Scan QR</span>
+                  </button>
+                </div>
+              </div>
+              <input type="text" id="modal-withdraw-dest" placeholder="T... or truq1:..."
+                oninput="validateWithdrawInput()">
+              <div id="modal-dest-hint" style="font-size: 0.74rem; color: #94a3b8; margin-top: 5px;">Must start
+                with 'T' (TRU Base58Check) or 'truq1:' (Quantum WOTS+)</div>
+            </div>
+            <div class="input-group" style="margin-bottom: 0;">
+              <div
+                style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
+                <label class="mecha-field-label" for="modal-withdraw-amount" style="margin-bottom: 0;">Amount (TRU)</label>
+                <div style="display: flex; align-items: baseline; gap: 6px;">
+                  <span style="font-size: 0.76rem; color: var(--accent-cyan); cursor: pointer;"
+                    onclick="setMaxWithdraw()">Available: <strong id="modal-avail-bal">0.00000000 TRU</strong>
+                    (Max)</span>
+                  <span id="modal-unconf-note" style="display: none; font-size: 0.72rem; color: var(--tru-gold);"></span>
+                </div>
+              </div>
+              <div class="input-wrapper">
+                <input type="number" step="any" id="modal-withdraw-amount" class="custom-input" placeholder="0.00"
+                  oninput="validateWithdrawInput()">
+                <span class="input-adornment">TRU</span>
+              </div>
+              <div class="quick-pct-row">
+                <button type="button" class="quick-pct-btn" onclick="setWithdrawPercent(0.25)">25%</button>
+                <button type="button" class="quick-pct-btn" onclick="setWithdrawPercent(0.50)">50%</button>
+                <button type="button" class="quick-pct-btn" onclick="setWithdrawPercent(0.75)">75%</button>
+                <button type="button" class="quick-pct-btn highlight" onclick="setMaxWithdraw()">MAX</button>
+              </div>
+            </div>
+            <div class="modal-breakdown-box" style="margin-bottom: 0;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="color: #94a3b8; font-size: 0.82rem; font-weight: 500; white-space: nowrap;">Network Fee:</span>
+                  <span style="font-family: var(--font-mono); font-weight: 700; color: #ffb800; font-size: 0.82rem; text-align: right;"
+                    id="modal-fee-atoms-text">0.00000498 TRU</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="color: #ffffff; font-size: 0.82rem; font-weight: 700; white-space: nowrap;">Total Deducted:</span>
+                  <span style="font-family: var(--font-mono); font-weight: 700; color: #cbd5e1; font-size: 0.82rem; text-align: right;"
+                    id="modal-withdraw-net">0.00000000 TRU</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="padding: 4px 2px 2px 2px;">
+            <button class="modal-submit-btn" id="btn-modal-do-withdraw" onclick="submitVaultWithdraw()">
+              Broadcast Withdrawal
+            </button>
+            <div id="modal-withdraw-status"
+              style="margin-top: 8px; font-size: 0.78rem; padding: 8px 12px; border-radius: 8px; display: none; line-height: 1.35; word-break: break-all;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: UTXO Tracker -->
+      <div class="modal-tab-pane" id="vtab-pane-utxos">
+        <div class="vault-pane-inner">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div style="font-size: 0.82rem; font-weight: 600; color: #94a3b8;">
+              Verified UTXOs: <strong style="color: #ffb800; font-family: var(--font-mono); font-weight: 700;" id="utxo-tracker-count">0</strong>
+            </div>
+          </div>
+          <div class="utxo-table-container">
+            <table class="utxo-table">
+              <thead>
+                <tr>
+                  <th style="text-align: center;">OUTPOINT</th>
+                  <th style="text-align: center;">HEIGHT</th>
+                  <th style="text-align: center;">AMOUNT</th>
+                  <th style="text-align: center;">STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="utxo-table-body">
+                <tr>
+                  <td colspan="4" style="text-align: center; color: var(--text-dim); padding: 30px;">Scanning verified
+                    chain for UTXOs...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Export Keys & Mnemonic -->
+      <div class="modal-tab-pane" id="vtab-pane-export">
+        <div class="vault-pane-inner" style="padding-top: 4px;">
+          <div class="mecha-security-banner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <div class="mecha-sec-body">
+              <strong>SECURITY NOTICE:</strong> Never share your private key or seed phrase with anyone. Anyone with access can steal your funds.
+            </div>
+          </div>
+
+          <div id="export-loading-box"
+            style="text-align: center; padding: 24px; color: var(--text-dim); display: none;">
+            <div style="font-size: 1.05rem; margin-bottom: 8px; color: var(--tru-gold);">Loading credentials...</div>
+            <div style="font-size: 0.78rem;">Authenticated using current session token.</div>
+          </div>
+
+          <div id="export-error-box"
+            style="display: none; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; padding: 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 12px;">
+          </div>
+
+          <div id="export-content-container">
+            <!-- 1. Public Address -->
+            <div class="mecha-export-group">
+              <div class="mecha-export-header">
+                <span class="mecha-export-label">TRU Public Address (Base58Check)</span>
+                <button class="mecha-mini-btn" onclick="copyExportField('address', '✓ TRU Address copied!')">Copy</button>
+              </div>
+              <div class="mecha-export-track">
+                <span class="mecha-export-text" id="export-addr-val" style="color: #00f0ff; font-weight: 700;">Loading...</span>
+              </div>
+            </div>
+
+            <!-- 2. Private Key (Hex) -->
+            <div class="mecha-export-group">
+              <div class="mecha-export-header">
+                <span class="mecha-export-label">Private Key (32-Byte Hex)</span>
+                <div style="display: flex; gap: 6px;">
+                  <button class="mecha-mini-btn" id="btn-toggle-privhex" onclick="toggleExportReveal('privhex')">Show</button>
+                  <button class="mecha-mini-btn" onclick="copyExportField('privhex', '✓ Private Key (Hex) copied!')">Copy</button>
+                </div>
+              </div>
+              <div class="mecha-export-track">
+                <span class="mecha-export-text export-blur" id="export-privhex-val">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</span>
+              </div>
+            </div>
+
+            <!-- 3. Private Key (WIF) -->
+            <div class="mecha-export-group">
+              <div class="mecha-export-header">
+                <span class="mecha-export-label">Private Key (WIF Format)</span>
+                <div style="display: flex; gap: 6px;">
+                  <button class="mecha-mini-btn" id="btn-toggle-privwif" onclick="toggleExportReveal('privwif')">Show</button>
+                  <button class="mecha-mini-btn" onclick="copyExportField('privwif', '✓ WIF Private Key copied!')">Copy</button>
+                </div>
+              </div>
+              <div class="mecha-export-track">
+                <span class="mecha-export-text export-blur" id="export-privwif-val">••••••••••••••••••••••••••••••••••••••••••••••••••••</span>
+              </div>
+            </div>
+
+            <!-- 4. Unified Master BIP-39 Seed Phrase -->
+            <div class="mecha-export-group" style="margin-bottom: 0;">
+              <div class="mecha-export-header">
+                <span class="mecha-export-label">Master BIP-39 Seed Phrase (12 / 24 Words)</span>
+                <div style="display: flex; gap: 6px;">
+                  <button class="mecha-mini-btn" id="btn-toggle-mnemonic" onclick="toggleExportReveal('mnemonic')">Show Words</button>
+                  <button class="mecha-mini-btn" onclick="copyExportField('mnemonic', '✓ Master Seed Phrase copied!')">Copy Phrase</button>
+                </div>
+              </div>
+              <div class="mecha-export-track multi-line tru-mnemonic-track">
+                <span class="mecha-export-text multi-line export-blur" id="export-mnemonic-val">•••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• ••••</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Base Vault Manager Modal (Independent, 1:1 Mirror of TRU Vault Modal) -->

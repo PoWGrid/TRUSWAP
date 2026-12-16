@@ -1,0 +1,235 @@
+    <div class="exchange-trading-grid" id="exchange-trading-grid">
+      <!-- Spot Limit Order Form (Cockpit Telemetry Aesthetic) -->
+      <div class="exchange-trade-card" id="trade-order-card">
+        <div class="trade-card-header">
+          <div class="trade-header-left">
+            <div class="trade-card-led-bar">
+              <span class="led-pill led-pill-1"></span>
+              <span class="led-pill led-pill-2"></span>
+              <span class="led-pill led-pill-3"></span>
+              <span class="led-pill led-pill-4"></span>
+            </div>
+            <div class="trade-card-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+              <span>Spot Limit Order</span>
+            </div>
+          </div>
+          <div class="trade-header-controls">
+            <!-- Counter Network Selector (Base vs Solana) -->
+            <div class="trade-network-tabs" style="display: flex; gap: 4px; background: rgba(0,0,0,0.35); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+              <button type="button" class="network-tab-btn active" id="net-btn-base" onclick="setTradeNetwork('base')" style="padding: 4px 10px; font-size: 0.72rem; font-weight: 700; border-radius: 6px; border: none; cursor: pointer; color: #38bdf8; background: rgba(56, 189, 248, 0.15); font-family: var(--font-mono);">Base</button>
+              <button type="button" class="network-tab-btn" id="net-btn-solana" onclick="setTradeNetwork('solana')" style="padding: 4px 10px; font-size: 0.72rem; font-weight: 700; border-radius: 6px; border: none; cursor: pointer; color: #94a3b8; background: transparent; font-family: var(--font-mono);">Solana</button>
+            </div>
+
+            <!-- Buy / Sell Direction Tabs -->
+            <div class="trade-direction-tabs">
+              <button type="button" class="btn-action active btn-tab-buy" id="dir-buy-tru"
+                onclick="setSwapDirection('buy')">Buy TRU</button>
+              <button type="button" class="btn-action btn-tab-sell" id="dir-sell-tru"
+                onclick="setSwapDirection('sell')">Sell TRU</button>
+            </div>
+
+            <!-- Available Balance Indicator -->
+            <div class="trade-balance-row" id="trade-available-balance">
+              <span>Available:</span>
+              <strong style="color: #38bdf8;" id="trade-avail-amount">0.00 USDC</strong>
+              <span style="color: #fbbf24; margin-left: 2px;">(Base Vault)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="trade-form-body">
+          <!-- 3-Column Responsive Inputs Grid -->
+          <div class="trade-inputs-row">
+            <!-- 1. Price Input -->
+            <div class="input-group">
+              <div class="trade-input-header">
+                <label class="input-label" for="trade-price">Price per 1 TRU</label>
+                <span class="trade-input-hint" id="trade-best-price-hint" onclick="fillBestPrice()">Best Price</span>
+              </div>
+              <div class="input-wrapper trade-mesh-input">
+                <input type="number" step="any" id="trade-price" class="custom-input" placeholder="1.0000"
+                  value="1.0000" oninput="onTradePriceInput()">
+                <span class="input-adornment adornment-usdc">USDC</span>
+              </div>
+            </div>
+
+            <!-- 2. Amount Input -->
+            <div class="input-group">
+              <div class="trade-input-header">
+                <label class="input-label" for="trade-amount-tru">Amount</label>
+              </div>
+              <div class="input-wrapper trade-mesh-input">
+                <input type="number" step="any" id="trade-amount-tru" class="custom-input input-amount-tru" placeholder="0.0000"
+                  oninput="onTradeAmountInput()">
+                <span class="input-adornment adornment-tru">TRU</span>
+              </div>
+              <!-- Percentage Slider under TRU (Visible on Sell TRU) -->
+              <div class="trade-slider-container slider-tru-container hidden-slider" id="slider-tru-container">
+                <div class="trade-slider-track-wrap">
+                  <label for="trade-slider-tru" class="visually-hidden">Sell TRU percentage of available balance</label>
+                  <input type="range" min="0" max="100" value="0" step="1" id="trade-slider-tru" class="trade-pct-slider slider-tru" oninput="onSliderTruInput(this.value)">
+                </div>
+                <div class="trade-slider-marks slider-tru-marks">
+                  <span class="slider-mark" onclick="snapSliderTru(0)">0%</span>
+                  <span class="slider-mark" onclick="snapSliderTru(25)">25%</span>
+                  <span class="slider-mark" onclick="snapSliderTru(50)">50%</span>
+                  <span class="slider-mark" onclick="snapSliderTru(75)">75%</span>
+                  <span class="slider-mark" onclick="snapSliderTru(100)">100%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Total Input -->
+            <div class="input-group">
+              <div class="trade-input-header">
+                <label class="input-label" for="trade-total-usdc">Total</label>
+              </div>
+              <div class="input-wrapper trade-mesh-input">
+                <input type="number" step="any" id="trade-total-usdc" class="custom-input" placeholder="0.00"
+                  oninput="onTradeTotalInput()">
+                <span class="input-adornment adornment-usdc">USDC</span>
+              </div>
+              <!-- Percentage Slider under USDC (Visible on Buy TRU) -->
+              <div class="trade-slider-container slider-usdc-container" id="slider-usdc-container">
+                <div class="trade-slider-track-wrap">
+                  <label for="trade-slider-usdc" class="visually-hidden">Buy TRU percentage of available USDC</label>
+                  <input type="range" min="0" max="100" value="0" step="1" id="trade-slider-usdc" class="trade-pct-slider slider-usdc" oninput="onSliderUsdcInput(this.value)">
+                </div>
+                <div class="trade-slider-marks slider-usdc-marks">
+                  <span class="slider-mark" onclick="snapSliderUsdc(0)">0%</span>
+                  <span class="slider-mark" onclick="snapSliderUsdc(25)">25%</span>
+                  <span class="slider-mark" onclick="snapSliderUsdc(50)">50%</span>
+                  <span class="slider-mark" onclick="snapSliderUsdc(75)">75%</span>
+                  <span class="slider-mark" onclick="snapSliderUsdc(100)">100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Bar: Allocation Readout on Left, Submit Button on Right -->
+          <div class="trade-bottom-bar">
+            <div class="trade-bottom-info">
+              <span id="trade-pct-hint" class="trade-pct-hint-text"></span>
+            </div>
+
+            <div class="trade-submit-wrapper">
+              <!-- Primary Action Button -->
+              <button class="btn-action btn-swap-buy" id="btn-initiate-swap" onclick="initiateHtlcOffer()">
+                Enter Amount &amp; Price
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orderbook & Trade History Terminal -->
+      <div class="glass-card tru-vault-card orderbook-mecha-card orderbook-section" id="orderbook-card" style="margin-bottom: 0;">
+        <div class="vault-header orderbook-header">
+          <div class="trade-header-left orderbook-header-left">
+            <div class="trade-card-led-bar" title="Orderbook Telemetry Sync">
+              <span class="led-pill led-pill-1"></span>
+              <span class="led-pill led-pill-2"></span>
+              <span class="led-pill led-pill-3"></span>
+              <span class="led-pill led-pill-4"></span>
+            </div>
+            <div class="trade-card-title orderbook-header-title" style="display: flex; align-items: center; gap: 8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span class="vault-title-text" id="ob-terminal-title">TRU / USDC Spot</span>
+            </div>
+          </div>
+          <div class="filter-tabs orderbook-tabs">
+            <button class="tab-btn ob-tab-btn active" id="tab-book" onclick="setOrderFilter('book')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span>Book</span>
+            </button>
+            <button class="tab-btn ob-tab-btn" id="tab-asks" onclick="setOrderFilter('asks')">
+              <span class="tab-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; margin-right: 5px; vertical-align: 1px;"></span>
+              <span>Asks</span>
+            </button>
+            <button class="tab-btn ob-tab-btn" id="tab-bids" onclick="setOrderFilter('bids')">
+              <span class="tab-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #10b981; margin-right: 5px; vertical-align: 1px;"></span>
+              <span>Bids</span>
+            </button>
+            <button class="tab-btn ob-tab-btn" id="tab-inprogress" onclick="setOrderFilter('inprogress')" style="border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; vertical-align: -1px; flex-shrink: 0;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              <span class="ob-tab-text-full">In-Progress</span>
+              <span class="ob-tab-text-short">Active</span>
+              <span id="tab-inprogress-badge" class="tab-badge-pill">0</span>
+            </button>
+            <button class="tab-btn ob-tab-btn" id="tab-history" onclick="setOrderFilter('history')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>History</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cyan Laser Light Divider -->
+        <div class="vault-laser-divider ob-laser-divider"></div>
+
+        <!-- Live In-Progress Swaps Tracker Section -->
+        <div id="active-swaps-tracker" class="active-swaps-tracker-panel" style="display: none;">
+          <!-- Dynamically populated by renderActiveSwapsTracker() -->
+        </div>
+
+        <!-- Trade History Cards Section -->
+        <div id="trade-history-container" class="trade-history-panel" style="display: none;">
+          <!-- Dynamically populated by renderTradeHistory() -->
+        </div>
+
+        <!-- Cockpit Inner Table Frame -->
+        <div class="table-container orderbook-frame">
+          <table class="orderbook-table" id="orderbook-table">
+            <colgroup id="orderbook-colgroup">
+              <col style="width: 34%;">
+              <col style="width: 22%;">
+              <col style="width: 22%;">
+              <col style="width: 22%;">
+            </colgroup>
+            <thead>
+              <tr id="orderbook-headers">
+                <th style="text-align: left; padding-left: 10px;">Price (USDC)</th>
+                <th style="text-align: right;">Amount (TRU)</th>
+                <th style="text-align: right;">Total (USDC)</th>
+                <th style="text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="orderbook-rows">
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-dim); padding: 30px;">
+                  Scanning orderbook...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Page Account Manager View (Active when Account tab selected in Mobile Navigation) -->
+    <div class="glass-card tru-vault-card account-view-card" id="account-view-section">
+      <div class="vault-header">
+        <div class="vault-title-group" style="display: flex; align-items: center; gap: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span class="vault-title-text">Account Manager</span>
+        </div>
+      </div>
+
+      <div class="vault-laser-divider" style="margin-bottom: 16px;"></div>
+
+      <div class="accounts-list-container" id="inpage-accounts-list-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; margin-bottom: 18px; padding-right: 2px;">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="mecha-modal-action-btn btn-cyan" onclick="createNewAccountPrompt()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>New Account</span>
+        </button>
+        <button class="mecha-modal-action-btn btn-dark" onclick="openImportSeedModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Import Seed</span>
+        </button>
+      </div>
+    </div>
+  </main>

@@ -1,173 +1,57 @@
-# Chapter 7: Base Layer-2 Integration & Smart Contracts
+# 7. Base L2 & Solana L1 Engines
 
-This chapter explains how TRUSWAP interacts with Ethereum's Base Layer-2 network to settle stablecoin swaps, covering both everyday user requirements and technical smart contract interfaces.
+Counter-chain USDC settlement runs natively against **Base (EVM Layer-2)** via `BaseHTLC.sol` (`src/chains/evm/`) and **Solana (SPL Layer-1)** via `solana_htlc` (`src/chains/solana/`).
 
----
+## Base EVM L2 Engine (`contracts/BaseHTLC.sol`)
 
-## 1. Base Network Fundamentals (For Beginners)
+### Network & Contract Registry
 
-### What is Base?
-Base is an Ethereum Layer-2 (L2) network developed by Coinbase:
-- **Fast Settlements**: Blocks confirm in approximately **2 seconds**.
-- **Low Fees**: Network transaction fees (called **gas**) typically cost less than **$0.01** per transaction.
-- **Ethereum Security**: Base settles its transaction proofs directly to the main Ethereum blockchain.
+| Network | Chain ID | Primary & Fallback RPCs | USDC ERC-20 Address | `BaseHTLC` Address |
+| --- | --- | --- | --- | --- |
+| **Base Mainnet** | `8453` | `https://mainnet.base.org`, `https://base-rpc.publicnode.com`, `https://1rpc.io/base`, `https://base.llamarpc.com`, `https://base.meowrpc.com`, `https://base.drpc.org` | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | `0x4D493a165A1d002a521BD1FC77c4088C785Daf8e` |
 
-### What is USDC?
-USD Coin (USDC) is a digital dollar issued by Circle. 1 USDC is pegged to 1 US Dollar. When trading on TRUSWAP, USDC provides price stability against market volatility.
+### `BaseHTLC` Lifecycle, EIP-1559 & Pull-Withdrawal Fallback
 
-### What Assets Do You Need in Your Base Wallet?
-To execute a trade on Base, your Base address (starts with `0x`) needs:
-1. **A Small Amount of ETH (for Gas)**:
-   - Every transaction on Base (approving tokens, locking deposits, or claiming funds) requires a tiny fraction of ETH to pay the network.
-   - Having **$1 to $2 worth of ETH** in your wallet is typically enough for dozens of swaps.
-2. **USDC (if Buying TRU)**:
-   - If you want to buy TRU, you need Circle USDC on Base in your wallet.
-   - If you are selling TRU, you do not need USDC upfront; you will receive USDC when the swap completes.
+1. **Exact Serialized Approval & Escrow Creation:** Before calling `BaseHTLC.createSwap(beneficiary, token, amount, hash160Digest, timelock, salt)` (which derives and returns `swapId`), `EvmSigner` serializes `ensure_usdc_allowance` and `createSwap` under `usdc_spend_lock` (`src/chains/evm/signer/`), submitting an exact atomic `approve()` amount rather than an infinite allowance. `BaseHTLC.createSwap` follows Checks-Effects-Interactions and verifies exact received `IERC20.balanceOf` deltas (rejecting fee-on-transfer tokens).
+2. **EIP-1559 Type-2 Fees & RBF Recovery:** Transactions query `baseFeePerGas` and `eth_maxPriorityFeePerGas` (`get_eip1559_fees` with clean Type-0 legacy fallback if `baseFeePerGas` is unavailable) and automatically apply a +25% Replace-By-Fee (`bump_fee_rbf`, up to 2 retries, hard-capped by `MAX_SAFE_GAS_PRICE_WEI = 500 gwei`) when an RPC reports an underpriced replacement.
+3. **Preimage Claim, Cooperative & Unilateral Refund:** Revealing `secret` (`SHA256` -> `RIPEMD160` matching `hash160`, rejecting the all-zero secret and `HASH160_OF_ZERO_SECRET` on-chain) releases escrowed USDC to `claimAddress`; after `block.timestamp >= timelock`, the depositor reclaims locked USDC via `refund()`, while the designated beneficiary can trigger `cooperativeRefund(bytes32 swapId)` early before timelock expiry. `_sendUSDC` reserves `45,000` gas for fallback `pendingWithdrawals` bookkeeping if a direct ERC-20 transfer reverts.
+4. **Adaptive Log Recovery & Pull-Withdrawal Reserve:** `EvmWatcher::fetch_active_orders` scans `eth_getLogs` via `fetch_logs_in_chunks` (`150` down to `25` blocks per chunk) enforcing env-configurable `BASE_CONFIRMATION_DEPTH` (`5` default), `BASE_STARTUP_LOOKBACK_BLOCKS` (`7,200` default), and `BASE_CLAIM_CONFIRMATION_DEPTH` (`2` default). Separately, orphan recovery `scan_htlc_logs_desc` (`compute_base_lookback_blocks` + `BASE_DEEP_RECOVERY_LOOKBACK_BLOCKS`, default `43,200` / max `302,400`) halves windows from `500` down to `25` blocks. If direct ERC-20 transfer to a recipient reverts (for example, blacklisted addresses), `BaseHTLC` credits `pendingWithdrawals` for recovery via `POST /api/vault/withdraw-pending-base`.
 
-### Why Are Browser Extensions (MetaMask) Not Needed?
-Most decentralized exchange websites force you to install a browser extension (like MetaMask or Coinbase Wallet) and click "Confirm" on multiple popups for every step of a trade.
+## Solana SPL L1 Engine (`contracts/solana_htlc`)
 
-TRUSWAP eliminates this complexity:
-- It includes a **built-in EVM signer** written in native Rust.
-- Transactions are constructed and signed locally on your machine.
-- Token approvals and claim executions are processed automatically in the background.
+### Network & Program Registry
 
----
+| Network | Chain ID | USDC SPL Mint | HTLC Program ID |
+| --- | --- | --- | --- |
+| **Solana Mainnet-Beta** | `101` | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | `Ei25k7xHyc21E5XffxvHpiJHNdwaiXF4TEpnVZv6EjKt` |
 
-## 2. Built-in Headless EVM Signer (`src/chains/evm/signer.rs`)
+Release SBF builds of `contracts/solana_htlc` accept strictly canonical `USDC_MINT_MAINNET` under the default production feature profile. `InitSwap` tolerates pre-funded escrow ATA dust balances so third-party transfers cannot grief swap creation, and `RefundSwap` / `ClaimSwap` both park frozen-ATA payouts in `SwapStatus::PendingWithdrawal` for post-unfreeze withdrawal via `WithdrawPending` (`0x04`).
 
-TRUSWAP interfaces directly with public Base JSON-RPC endpoints:
+### PDA State Derivation (`src/chains/solana/pda.rs`)
 
-### Key Features:
-- **No Third-Party Extension Dependency**: Directly generates, signs, and broadcasts raw transactions via JSON-RPC.
-- **Automatic RPC Failover**: Rotates between public Base RPC endpoints (`https://mainnet.base.org`, `base-rpc.publicnode.com`, `1rpc.io/base`, `base.llamarpc.com`).
-- **Sequential Nonce Tracker**: Protects against nonce collisions when multiple transactions are staged in succession.
+Each swap derives its deterministic escrow state account using Program Derived Address seeds:
 
-### Core JSON-RPC Methods:
-- `eth_blockNumber`: Checks the latest block height.
-- `eth_getBalance`: Retrieves the account's ETH balance (for gas).
-- `eth_call`: Executes read-only contract calls (checking USDC balance, allowances, swap states).
-- `eth_getTransactionCount`: Queries account nonce (`pending` and `latest`).
-- `eth_gasPrice`: Queries the current network base fee and priority fee.
-- `eth_sendRawTransaction`: Broadcasts locally signed RLP-encoded transaction envelopes.
-- `eth_getTransactionReceipt`: Polls for confirmation receipts and event logs.
+<div class="doc-formula">
+<div class="doc-formula-label">Solana HTLC Escrow PDA</div>
+<div class="doc-formula-math">PDA = find_program_address([b"htlc_swap", swap_id[32]], ProgramID)</div>
+<div class="doc-formula-note"><code>SwapState::LEN = 231</code> bytes. Seed length limits (1-16 seeds, max 32 bytes each) and off-curve Ed25519 verification are enforced locally by <code>find_program_address</code>.</div>
+</div>
 
----
+### Compact Binary Instruction Format (`instruction.rs`)
 
-## 3. EIP-155 Transaction Signing Pipeline
+Instructions use a 1-byte tag prefix followed by packed little-endian fixed-width fields:
 
-Every transaction submitted to Base is signed locally using EIP-155 replay protection:
+| Tag | Instruction | Packed Arguments | Action |
+| --- | --- | --- | --- |
+| `0x00` | `InitSwap` | `swap_id(32)`, `hash160(20)`, `amount(u64)`, `timelock(i64)` | Create PDA & deposit SPL-USDC into escrow vault |
+| `0x01` | `ClaimSwap` | `swap_id(32)`, `secret(32)` | Verify `HASH160(secret)` & transfer SPL-USDC to claimer |
+| `0x02` | `RefundSwap` | `swap_id(32)` | Unilateral refund to initiator after on-chain `timelock` |
+| `0x03` | `CooperativeRefund` | `swap_id(32)` | Beneficiary-only early cooperative refund back to initiator before `timelock` |
+| `0x04` | `WithdrawPending` | `swap_id(32)` | Withdraw `SwapStatus::PendingWithdrawal` balance (`POST /api/vault/withdraw-pending-solana` recovers both claim-side `receiver` freezes and refund-side `sender` freezes whose on-chain authorized owner matches a local vault account) |
 
-1. **Construct Unsigned Payload**:
-   $$\text{SigningPayload} = \text{RLP}([nonce, gasPrice, gasLimit, to, value, data, chainId, 0, 0])$$
-2. **Keccak-256 Hashing**:
-   $$\text{TxHash} = \text{Keccak-256}(\text{SigningPayload})$$
-3. **ECDSA Signature (`secp256k1`)**:
-   Produces signature parameters $(r, s)$ and recovery identifier $rec\_id \in \{0, 1\}$.
-4. **EIP-155 Recovery ID ($v$)**:
-   $$v = \text{chainId} \times 2 + 35 + rec\_id$$
-   - **Base Mainnet** (`chainId = 8453`): $v \in \{16941, 16942\}$
-   - **Base Sepolia** (`chainId = 84532`): $v \in \{169099, 169100\}$
-5. **RLP-Encode Final Envelope**:
-   $$\text{RawTx} = \text{RLP}([nonce, gasPrice, gasLimit, to, value, data, v, r, s])$$
+### Finality, Priority Fees, Rent Reserve & RPC Rate-Limit Handling
 
----
-
-## 4. ERC-20 Token Engine (USDC)
-
-For stablecoin swaps, TRUSWAP interfaces with the official Circle USDC contract:
-
-1. **Decimals Normalization**:
-   - USDC uses **6 decimal places** ($1.00 = 1,000,000$ units).
-   - TRU uses **8 decimal places** ($1.00000000 = 100,000,000$ atoms).
-   - Integer fixed-point math is used exclusively to prevent floating-point rounding errors.
-2. **Two-Step ERC-20 Allowance & Approval**:
-   - Before locking tokens in an HTLC, the client calls `allowance(owner, htlcAddress)` (selector `0xdd62ed3e`).
-   - If current allowance is less than the required swap amount, TRUSWAP automatically constructs and broadcasts an `approve(htlcAddress, amount)` transaction (selector `0x095ea7b3`) before creating the swap.
-
----
-
-## 5. BaseHTLC Smart Contract
-
-### Deployed Contract Addresses:
-
-| Network | Contract | Address | Explorer Link |
-|---|---|---|---|
-| **Base Mainnet** (`8453`) | `BaseHTLC` | `0x812b611208297eb7A2b153BECA8b2AF47C7614DF` | [View on BaseScan](https://basescan.org/address/0x812b611208297eb7A2b153BECA8b2AF47C7614DF) |
-| **Base Mainnet** (`8453`) | Official Circle `USDC` | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | [View on BaseScan](https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) |
-| **Base Sepolia** (`84532`) | `BaseHTLC` (Testnet) | `0xF2e70fbd7Da79d188f805e61e8587AACD49772a5` | [View on Sepolia BaseScan](https://sepolia.basescan.org/address/0xF2e70fbd7Da79d188f805e61e8587AACD49772a5) |
-| **Base Sepolia** (`84532`) | Test `USDC` | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | [View on Sepolia BaseScan](https://sepolia.basescan.org/token/0x036CbD53842c5426634e7929541eC2318f3dCF7e) |
-
-### Solidity Interface (`IBaseHTLC`):
-
-```solidity
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-interface IBaseHTLC {
-    // 1. Lock funds for a swap
-    // Selector: 0xefafa23f
-    function createSwap(
-        address beneficiary,
-        address token,
-        uint256 amount,
-        bytes20 hash160Digest,
-        uint256 timelock,
-        bytes32 salt
-    ) external returns (bytes32 swapId);
-
-    // 2. Claim funds with the 32-byte secret preimage
-    // Selector: 0xf0331024
-    function claimSwap(bytes32 swapId, bytes calldata secret) external;
-
-    // 3. Refund deposit if the timelock has elapsed
-    // Selector: 0x7249fbb6
-    function refundSwap(bytes32 swapId) external;
-
-    // Event emitted when a swap is created
-    event SwapCreated(
-        bytes32 indexed swapId,
-        address indexed sender,
-        address indexed beneficiary,
-        address token,
-        uint256 amount,
-        bytes20 hash160,
-        uint256 timelock
-    );
-
-    // Event emitted when funds are claimed (revealing the secret)
-    event SwapClaimed(
-        bytes32 indexed swapId,
-        bytes secret,
-        address claimer
-    );
-}
-```
-
-### Event Log Monitoring:
-- `SwapCreated` Topic 0: `0x6095347ebb4084720e12a89ad2c70fc169534308159a6884c677a6ec9a30742c`
-- `SwapClaimed` Topic 0: `0xd14278a0c2b5ef6c1c6418dba05a4ebd99536912416835fde879006db64b8d06`
-
-When a participant claims their USDC on Base, the `SwapClaimed` event publishes the secret on-chain. TRUSWAP's background watcher (`src/chains/evm/mod.rs`) reads this transaction receipt, extracts the secret bytes, and automatically claims the TRU deposit on the Proof-of-Work blockchain.
-
----
-
-## 6. How Base Layer-2 Is Managed in the TRUSWAP Interface
-
-The Base EVM engine is integrated into the user interface through dedicated controls:
-
-1. **The Base Vault Card**:
-   - **USDC Balance**: Displays available stablecoin funds ready to buy TRU.
-   - **Gas Balance (`⛽ Gas: X.XXXX ETH`)**: Highlights your native ETH balance directly on the card. This ensures you always know if you have sufficient gas to execute contracts before starting a trade.
-   - **Address (`0x...`)**: Displays your local EVM address with one-click clipboard copying.
-   - **Base Explorer ↗ Link**: Opens your account directly on BaseScan or Sepolia BaseScan to check on-chain token transfers.
-
-2. **Base Modal Dialogs**:
-   - **Deposit**: Displays your Base address and QR code.
-   - **Withdraw**: Allows withdrawing either **USDC** or native **ETH** to any external Ethereum address. Includes a **Max** button and calculates estimated network gas fees automatically.
-   - **Export Keys**: Reveals your **12-word recovery mnemonic** and raw private key behind visibility toggles (`👁 Show`).
-
-3. **Autonomous Gas and Token Handling**:
-   - During swaps, you do not need to manually calculate gas prices or approve contract allowances.
-   - TRUSWAP checks the current ERC-20 `allowance`. If an allowance is required, it signs the `approve()` transaction automatically and proceeds to `createSwap()`.
-   - If your ETH gas balance is insufficient, the UI warns you before attempting the transaction, preventing lost gas or stuck orders.
+- **Finality Commitment (`SOLANA_COMMITMENT`):** `SolanaWatcher` defaults to `"finalized"` commitment when validating deposits, claims, and transaction confirmations (configurable to `"confirmed"` or `"finalized"` via `SOLANA_COMMITMENT`) and retries expired blockhashes automatically via `send_tx_with_blockhash_retry`.
+- **Dynamic ComputeBudget Priority Fees:** HTLC and transfer transactions prepend `ComputeBudget` compute-unit limit (`200,000` CU HTLC / `100,000` CU transfer) and price instructions sampled via `getRecentPrioritizationFees` (75th percentile bounded within `5,000`–`250,000` micro-lamports/CU, `10,000` default; overridable via `SOLANA_PRIORITY_FEE_MICROLAMPORTS` up to `500,000`).
+- **Account Rent Protection:** Partial native SOL transfers preserve a minimum reserve of `890,880` lamports (`0.00089 SOL`) so the fee-payer account remains rent-exempt for subsequent claim/refund signatures.
+- **RPC Failover & Throttling (`src/chains/solana/`):** Failover cycles across `SOLANA_MAINNET_FALLBACK_RPCS` (`https://api.mainnet-beta.solana.com`, `https://solana-rpc.publicnode.com`, `https://api.mainnet.solana.com`, `https://solana.publicnode.com`). Deposit scanning (`poll_active_deposits`) runs on a `12 s` interval with a `30 s` cooldown on rate-limit errors. HTTP `429` responses carrying a numeric `Retry-After` header sleep for `500 ms`–`10,000 ms`; missing numeric headers or JSON-RPC `-32005` rate limits use exponential backoff (`1s`, `2s`, `4s`, `6s`).

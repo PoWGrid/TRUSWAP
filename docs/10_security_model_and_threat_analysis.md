@@ -1,78 +1,56 @@
-# Chapter 10: Security Model & Threat Analysis
+# 10. Security & Threat Model
 
-This chapter outlines the security assumptions, potential threat vectors, and cryptographic protections implemented in TRUSWAP, explained for everyday users and security researchers.
+## Threat Scope
 
----
+TRUSWAP assumes the user executes the daemon on a localhost-only endpoint while browsing untrusted origins and interacting with untrusted P2P peers, public RPC providers, and orderbook relays. The daemon must protect locally held private keys and block cross-site request forgery (CSRF), DNS rebinding, and Cross-Site WebSocket Hijacking (CSWSH) from malicious browser tabs.
 
-## 1. Security Overview (For Beginners)
+## HTTP Localhost & API Authentication (`src/api/routes/auth.rs`, `router.rs`)
 
-### Can I lose my money if the other person cheats or disconnects?
-**No.** The atomic swap protocol relies on mathematics rather than trust:
-- Either the complete swap finishes and both people receive their new coins, OR
-- The trade cancels and both people receive their original deposits back.
-- There is no scenario where the other person can take your money without revealing the secret that allows you to take theirs.
+All state-mutating and sensitive routes (`require_auth`) reject unauthenticated calls with `401 Unauthorized` unless validated in constant time (`subtle::ConstantTimeEq`) against the runtime `session_token` via one of:
 
-### What happens if my device loses power or internet during a trade?
-All active trade states, cryptographic keys, and secret preimages are saved to your local disk in `vault.dat`:
-- When you reconnect your internet and reopen TRUSWAP, the app automatically inspects the blockchains.
-- If the other person completed their side of the trade, TRUSWAP claims your coins.
-- If the trade was abandoned and the timer has expired, TRUSWAP presents the refund button to retrieve your deposit.
+- `X-Session-Token` header
+- `Authorization: Bearer <token>` header
+- `?token=` query parameter
+- `truswap_auth=<token>` cookie (`HttpOnly; SameSite=Strict; Path=/`)
 
-### Can someone change the price while the trade is happening?
-**No.** The trade amount and exchange price are permanently locked into the smart contract and transaction scripts at the start of the trade. Neither party can alter the terms once the contracts are created.
+### Direct Browser Navigation Verification
 
----
+All HTTP router traffic also passes `require_loopback_host`, which rejects non-loopback `Host` headers (with `403 Forbidden`) to block DNS rebinding attacks. Only the primary Wallet UI (`/`) provisions or embeds `session_token` (or the `truswap_auth` cookie), and ONLY if one of the following holds:
 
-## 2. Core Security Invariants (For Developers)
+1. Request already presents a valid `session_token` (header, `truswap_auth` cookie, or `?token=` via `verify_token_from_request`).
+2. Request carries a valid ephemeral single-use `?init_token=` (consumed atomically via `AtomicBool::compare_exchange` in `try_consume_launch_token` so URL replay from browser history fails).
 
-1. **Solvency Invariant**: An honest participant never loses their deposited principal without receiving the agreed counterparty asset, provided they broadcast their claim or refund transaction before the respective timelock window expires.
-2. **Key Exclusivity**: Private keys are generated locally via CSPRNG, never leave process memory, and are never transmitted over network sockets or written to logs.
-3. **Decentralized Operation**: The system does not depend on any central operator or matching engine; users can interact directly or deploy private relays.
+Spoofable `Sec-Fetch-*` header auto-login (`is_direct_local_navigation`) is permanently disabled on both Desktop and Android, and public `/explorer` and `/docs` routes never embed or provision session credentials.
 
----
+### CORS, Body & Timeout Limits (`src/api/routes/router.rs`)
 
-## 3. Threat Vectors and Protocol Mitigations
+- **CORS AllowOrigin Predicate:** Permits only `http://` or `https://` loopback origins (`127.0.0.1`, `localhost`, `::1`) matching the server bound port with zero embedded credentials.
+- **Request Caps & Sensitive No-Store Headers:** Enforces a `DefaultBodyLimit` of `2 MB` and `30`-second `TimeoutLayer`; `/api/vault/export` explicitly returns `Cache-Control: no-store, no-cache, must-revalidate` and `Pragma: no-cache` so exported key payloads are never cached.
 
-### Vector A: The "Free Option" Problem & Preimage Extortion
-- **The Threat**: A taker waits until the final minutes of a lock period to see if market prices fluctuate. If the price moves favorably, they claim; if the price drops, they let the trade expire, treating the lock as a free financial option.
-- **Protocol Mitigation**:
-  - **Timelock Asymmetry**: The Taker's timelock ($T_2$) expires substantially earlier than the Maker's timelock ($T_1$):
-    $$T_1 - T_2 \ge \Delta_{\text{safety}} \quad (\text{typically } 24 \text{ hours})$$
-  - The Maker is motivated to claim their funds before $T_2$ expires. The moment the Maker claims, the secret is published on-chain, giving the Taker a guaranteed 24-hour window to claim their TRU deposit on the Proof-of-Work chain before $T_1$ expires.
+## Content Security Policy & Header Hardening (`src/api/routes/security_headers.rs`)
 
-### Vector B: Blockchain Reorganizations (51% Attacks)
-- **The Threat**: An attacker deposits funds into an HTLC, waits for the counterparty to lock funds on the other chain, and then mines a private chain reorganization to erase their initial deposit transaction.
-- **Protocol Mitigation**:
-  - **TRU PoW Depth**: The client enforces a **6-block confirmation threshold** via `ConfirmationGuard` before the counterparty contract is deployed on Base.
-  - **Base Finality**: The client verifies RPC block receipts and L1 settlement before treating EVM transactions as finalized.
+All HTML responses (`/`, `/explorer`, `/docs`) run through `apply_html_security_headers`, emitting `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, and `Cache-Control: no-cache, no-store, must-revalidate, max-age=0`:
 
-### Vector C: Timelock Griefing & Fake Liquidity
-- **The Threat**: A malicious user floods the orderbook with fictitious buy or sell offers to lock up honest traders' liquidity in expired contracts.
-- **Protocol Mitigation**:
-  - **UtxoGuard**: The relay validates that makers creating `SELL_TRU` orders provably own confirmed unspent outputs on the TRU blockchain.
-  - **BaseWatcher**: The relay verifies that makers creating `BUY_TRU` orders hold adequate USDC balance and contract allowance on Base.
-  - **ConnectionGuard**: Enforces connection quotas and order submission rate limits per IP address.
+| Surface | Script Policy | Additional Response Headers |
+| --- | --- | --- |
+| `/explorer`, `/docs` | `script-src 'nonce-<128-bit-OsRng>' 'strict-dynamic' 'report-sample'`, `connect-src 'self'`, `object-src 'none'`, zero inline JS DOM event handlers | `frame-ancestors 'none'`, `base-uri 'none'`, `form-action 'self'`, `Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()` |
+| `/` (Wallet UI) | `script-src 'self' 'unsafe-inline'`, `connect-src 'self' ws: wss:`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'none'`, `form-action 'self'` | `Permissions-Policy: camera=(self), geolocation=(), microphone=(), payment=(), usb=()` |
 
----
+<div class="doc-alert doc-alert-info">
+<div class="doc-alert-title">Nonce Randomness</div>
+CSP script nonces for `/explorer` and `/docs` are generated per HTTP response using `16` random bytes from `rand::rngs::OsRng` encoded as Base64.
+</div>
 
-## 4. Cryptographic & System Security
+## WebSocket CSWSH & Frame Controls (`src/api/websocket/mod.rs`)
 
-- **Constant-Time Verification**: Preimage comparisons ($\text{ripemd160}(\text{sha256}(S)) == \text{hash160}$) are executed using constant-time equality checks to mitigate timing side-channel attacks.
-- **Short Memory Lifetimes**: Private keys are instantiated only during signature production and dropped immediately afterward.
-- **Strict POSIX Permissions (`0o600`)**: On Unix, Linux, and Android systems, the master key (`.vault.key`) and vault database (`vault.dat`) are created with `0o600` permissions (read/write access restricted to the process owner).
-- **Local Loopback API Binding**: The embedded daemon binds exclusively to `127.0.0.1` to prevent unauthorized local network access, with incoming WebSocket handshake validation against Cross-Site WebSocket Hijacking (CSWSH).
+- **Origin Enforcement:** Native/direct requests without an `Origin` header are permitted, whereas any non-empty `Origin` header must match `is_allowed_origin(origin, host)` (loopback/local host + matching port); unauthorized origins are rejected with `403 Forbidden`. Unauthenticated upgrades receive only a limited snapshot plus `"ping"`, `"req_orderbook"`, and `"req_mempool"` until authenticated.
+- **Size Limits:** Axum enforces `65,536`-byte max frame size and `131,072`-byte max message size, while `handle_socket` drops any incoming `Message::Text` frame above `MAX_API_WS_FRAME_BYTES = 65,536` bytes.
 
----
+## Outbound URL Whitelist (`/api/open_browser`)
 
-## 5. Security Transparency in the User Interface
+`handle_open_url_request` validates URLs via `sanitize_external_browser_url` (`<= 2,048` bytes) and `reqwest::Url::parse`: requires `https://` without control characters, whitespace, backslashes, quotes, or embedded userinfo, rejects loopback hostnames and raw IP literals (including `127.0.0.1`, `[::1]`, and `0.0.0.0`), permits only allowlisted explorer and RPC domains (`basescan.org`, `solscan.io`, `explorer.solana.com`, `solana.fm`, `solanabeach.io`, `powgrid.xyz`, `tru.powgrid.xyz`, `tokenizedrealutility.com`, `etherscan.io`, `mainnet.base.org`, `base.drpc.org`, `base.meowrpc.com`, `1rpc.io`, `base-rpc.publicnode.com`, `base.llamarpc.com`, `gateway.tenderly.co`, and the additional explorer/RPC hosts configured in `is_allowed_external_url`), and dispatches via native Win32 `ShellExecuteW` on Windows without `cmd.exe`.
 
-TRUSWAP gives users direct visual tools to verify security invariants:
+## Protocol & Process Mitigations
 
-1. **Automation Audit Modal**:
-   Clicking any active swap in the **🔄 In-Progress** tab opens the audit dialog. Users can inspect the exact HASH160 digest, watch the confirmation counter increment toward 6 blocks, and see raw blockchain transaction hashes.
-2. **Explicit Timelock Countdown & Refund Button**:
-   Every in-progress swap tracks the elapsed blockchain time. If a counterparty disconnects or fails to claim before their deadline, the UI status switches to `Expired` and displays an active **[Refund]** button to immediately reclaim locked funds.
-3. **UTXO Ledger Isolation**:
-   In the **UTXO Ledger** modal, outputs locked in active HTLC scripts are visually tagged and deducted from spendable balances, ensuring funds in flight cannot be accidentally spent elsewhere.
-4. **Independent On-Chain Verification**:
-   All contract interactions provide direct links to the built-in **TRU Block Explorer** (`/explorer`) and **BaseScan**, allowing traders to verify state on public ledgers independently.
+- **Antitamper Memory:** Linux & Android `PR_SET_DUMPABLE=0`, `mlock`/`MADV_DONTDUMP`/`VirtualLock`, and `zeroize` on key buffers (Chapter 4).
+- **Preimage & Timelock Verification:** Incoming HTLC scripts must match the canonical 103-byte template (`inspect_canonical_htlc_script`), recipient keys/addresses, exact amounts, `MIN_FIRST_LOCK_REMAINING_SECS` (`10,800 s`), and `MIN_TIMELOCK_DELTA_SECS` (`7,200 s`, or `10,800 s` extended delta when `remaining >= 18,000 s`) before locking counter-funds (Chapter 5).

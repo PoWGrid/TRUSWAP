@@ -1,0 +1,66 @@
+
+@keyframes pulse-led-1 {
+  0%, 100% {
+    opacity: 0.25;
+    box-shadow: 0 0 2px rgba(16, 185, 129, 0.2);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  }
+}
+
+@keyframes pulse-led-2 {
+  0%, 100% {
+    opacity: 0.25;
+    box-shadow: 0 0 2px rgba(234, 179, 8, 0.2);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 8px rgba(234, 179, 8, 0.6);
+  }
+}
+
+@keyframes pulse-led-3 {
+  0%, 100% {
+    opacity: 0.25;
+    box-shadow: 0 0 2px rgba(249, 115, 22, 0.2);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 8px rgba(249, 115, 22, 0.6);
+  }
+}
+
+@keyframes pulse-led-4 {
+  0%, 100% {
+    opacity: 0.25;
+    box-shadow: 0 0 2px rgba(239, 68, 68, 0.2);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+  }
+}
+
+.startup-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 240, 255, 0.2);
+  border-top-color: #00f0ff;
+  border-right-color: #f5a623;
+  animation: startupSpinAnim 0.8s linear infinite;
+  margin-bottom: 18px;
+}
+
+@keyframes startupSpinAnim {
+  100% { transform: rotate(360deg); }
+}
+
+.startup-text {
+  font-size: 0.82rem;
+  font-family: monospace;
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+}

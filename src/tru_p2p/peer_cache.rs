@@ -3,7 +3,7 @@ use flate2::write::GzEncoder;
 use flate2::Compression;
 use std::collections::HashSet;
 use std::fs::{self, File};
-use std::io::{BufReader, BufWriter};
+use std::io::{BufReader, BufWriter, Read};
 use std::path::Path;
 use tracing::{debug, info, warn};
 
@@ -26,11 +26,12 @@ pub fn load_cached_peers(data_dir: &Path) -> Vec<String> {
 
     let reader = BufReader::new(file);
     let decoder = GzDecoder::new(reader);
-    match serde_json::from_reader::<_, Vec<String>>(decoder) {
+    match serde_json::from_reader::<_, Vec<String>>(decoder.take(2 * 1024 * 1024)) {
         Ok(peers) => {
             let valid_peers: Vec<String> = peers
                 .into_iter()
-                .filter(|p| !p.trim().is_empty() && p.contains(':'))
+                .map(|p| p.trim().to_string())
+                .filter(|p| super::client::types::is_valid_gossip_peer(p))
                 .collect();
             info!(
                 "[TRU-PEER-CACHE] Successfully loaded {} persistent peer(s) from {}",
@@ -58,15 +59,35 @@ pub fn save_cached_peers(data_dir: &Path, peers: &HashSet<String>) -> Result<(),
 
     let _ = fs::create_dir_all(data_dir);
     let final_path = data_dir.join(DEFAULT_PEERS_CACHE_FILE);
-    let temp_path = data_dir.join(format!("{}.tmp.{}", DEFAULT_PEERS_CACHE_FILE, std::process::id()));
+    let temp_path = data_dir.join(format!(
+        "{}.tmp.{}.{}",
+        DEFAULT_PEERS_CACHE_FILE,
+        std::process::id(),
+        rand::random::<u32>()
+    ));
 
     let list: Vec<&String> = peers.iter().filter(|p| !p.trim().is_empty()).collect();
 
     let file = File::create(&temp_path).map_err(|e| format!("Failed to create temp peers file: {}", e))?;
     let writer = BufWriter::new(file);
-    let encoder = GzEncoder::new(writer, Compression::default());
+    let mut encoder = GzEncoder::new(writer, Compression::default());
 
-    serde_json::to_writer(encoder, &list).map_err(|e| format!("Failed to serialize peers: {}", e))?;
+    if let Err(e) = serde_json::to_writer(&mut encoder, &list) {
+        let _ = fs::remove_file(&temp_path);
+        return Err(format!("Failed to serialize peers: {}", e));
+    }
+    let mut writer = match encoder.finish() {
+        Ok(w) => w,
+        Err(e) => {
+            let _ = fs::remove_file(&temp_path);
+            return Err(format!("Failed to finish peers gzip stream: {}", e));
+        }
+    };
+    if let Err(e) = std::io::Write::flush(&mut writer).and_then(|_| writer.get_ref().sync_all()) {
+        let _ = fs::remove_file(&temp_path);
+        return Err(format!("Failed to flush/sync peers file: {}", e));
+    }
+    drop(writer);
 
     fs::rename(&temp_path, &final_path).map_err(|e| {
         let _ = fs::remove_file(&temp_path);

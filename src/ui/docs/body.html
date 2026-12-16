@@ -1,0 +1,102 @@
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Header -->
+    <header class="book-header">
+      <div class="header-left">
+        <button type="button" class="mobile-menu-btn" id="docs-mobile-menu-btn" aria-label="Toggle Table of Contents" aria-expanded="false" aria-controls="book-sidebar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+        <a class="brand-group" href="#readme" data-doc-chapter="readme">
+          <div class="brand-title-wrap">
+            <span class="brand-title">TRUSWAP</span>
+            <span class="brand-badge">THE BOOK · v1.3.0</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Search Bar -->
+      <search class="header-search-wrap" aria-label="Search documentation">
+        <span class="search-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <label for="search-input" class="visually-hidden">Search documentation</label>
+        <input type="search" class="search-input" id="search-input" placeholder="Search documentation... (Press '/' to focus)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+        <div class="search-results-dropdown" id="search-dropdown"></div>
+      </search>
+
+      <!-- Quick Links -->
+      <div class="header-links">
+        <button type="button" class="mobile-search-btn" id="docs-mobile-search-btn" aria-label="Search documentation" aria-expanded="false" aria-controls="mobile-search-bar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+        <a href="/" class="header-nav-link nav-link-exchange" title="Open TRUSWAP Atomic Exchange">
+          <span class="nav-text-full">Exchange</span>
+          <span class="nav-text-short">App</span>
+        </a>
+        <a href="/explorer" class="header-nav-link nav-link-desktop" title="Open Blockchain Explorer">
+          <span>Explorer</span>
+        </a>
+        <a href="https://tokenizedrealutility.com" target="_blank" rel="noopener noreferrer" class="header-nav-link nav-link-desktop" title="Official TRU Network Portal">
+          <span>TRU Web</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Mobile Search Bar Dropdown -->
+    <search class="mobile-search-bar" id="mobile-search-bar" aria-label="Search book chapters">
+      <div class="mobile-search-inner">
+        <span class="search-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <label for="mobile-search-input" class="visually-hidden">Search book chapters</label>
+        <input type="search" class="search-input" id="mobile-search-input" placeholder="Search book chapters..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        <button type="button" class="mobile-search-close" id="docs-mobile-search-close" aria-label="Close search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="search-results-dropdown mobile-dropdown" id="mobile-search-dropdown"></div>
+    </search>
+
+    <!-- Live Status Announcements -->
+    <div class="visually-hidden" id="search-status" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Backdrop for Mobile Sidebar -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Container -->
+    <div class="book-body">
+      <!-- Sidebar Navigation -->
+      <aside class="book-sidebar" id="book-sidebar">
+        <nav aria-label="Book chapters">
+          <div class="sidebar-section-title">Table of Contents</div>
+          <ul class="chapter-list" id="chapter-list"></ul>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="/" class="sidebar-footer-link">TRUSWAP App</a>
+          <a href="/explorer" class="sidebar-footer-link">Block Explorer</a>
+          <a href="https://tokenizedrealutility.com" target="_blank" rel="noopener noreferrer" class="sidebar-footer-link">TRU Network Web</a>
+        </div>
+      </aside>
+
+      <!-- Content Area -->
+      <main class="book-content-pane" id="content-pane">
+        <div class="content-container">
+          <div class="chapter-header-meta">
+            <div class="breadcrumbs">
+              <span>TRUSWAP</span> &gt; <span>Docs</span> &gt; <span class="current" id="meta-breadcrumb-title">Overview</span>
+            </div>
+            <div class="read-time-badge" id="meta-read-time">3 min read</div>
+          </div>
+
+          <article id="article-content"></article>
+
+          <!-- Navigation Footer -->
+          <footer class="chapter-nav-footer">
+            <a class="nav-btn prev" id="prev-btn" href="#readme" style="display:none;">
+              <span class="nav-btn-sub">← Previous</span>
+              <span class="nav-btn-title" id="prev-title"></span>
+            </a>
+            <a class="nav-btn next" id="next-btn" href="#01_introduction" style="display:none;">
+              <span class="nav-btn-sub">Next →</span>
+              <span class="nav-btn-title" id="next-title"></span>
+            </a>
+          </footer>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script nonce="__CSP_NONCE__">

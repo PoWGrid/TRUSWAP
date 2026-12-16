@@ -1,0 +1,252 @@
+
+.hist-btn-blue {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+}
+
+.hist-btn-blue:hover {
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
+  transform: translateY(-1px);
+}
+
+.hist-btn-disabled {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Empty State */
+.hist-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px 16px;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px dashed rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.hist-empty-icon {
+  font-size: 1.8rem;
+  opacity: 0.8;
+}
+
+.hist-empty-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: var(--font-mono);
+}
+
+.hist-empty-desc {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  max-width: 380px;
+  line-height: 1.35;
+}
+
+/* Load More Swaps Button in History */
+.hist-load-more-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 0 6px 0;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.hist-load-more-btn {
+  width: 100%;
+  min-height: 38px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 8px;
+  color: var(--accent-cyan, #00f3ff);
+  font-family: var(--font-mono);
+  font-size: 0.80rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+  user-select: none;
+  box-sizing: border-box;
+  padding: 0 16px;
+}
+
+.hist-load-more-btn:hover {
+  background: linear-gradient(180deg, rgba(42, 58, 82, 0.95) 0%, rgba(20, 30, 50, 1) 100%);
+  border-color: rgba(0, 240, 255, 0.7);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.hist-load-more-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.hist-load-more-badge {
+  font-size: 0.70rem;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-left: 4px;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+  .trade-history-panel {
+    padding: 8px 8px;
+    gap: 7px;
+  }
+
+  .history-deal-card {
+    padding: 7px 9px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .hist-card-amounts-box {
+    padding: 5px 8px;
+    gap: 3px;
+  }
+
+  .hist-card-details {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+
+  .hist-detail-row {
+    font-size: 0.63rem;
+  }
+
+  .hist-detail-label {
+    min-width: 58px;
+    font-size: 0.62rem;
+  }
+
+  .hist-action-btn {
+    min-height: 28px;
+    font-size: 0.70rem;
+    padding: 3px 8px;
+  }
+}
+
+/* Seamless App Startup Overlay */
+.app-startup-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #07080b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999999;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+  user-select: none;
+}
+
+.app-startup-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.startup-overlay-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.startup-logo {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, #f5a623 0%, #00f0ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 20px;
+}
+
+.startup-overlay-content .loader-led-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 280px !important;
+  margin-bottom: 20px !important;
+}
+
+.startup-overlay-content .loader-led-bar .led-pill {
+  flex: 1 !important;
+  height: 6px !important;
+  border-radius: 9999px !important;
+  background: #252f3d !important;
+  opacity: 0.35 !important;
+  transition: all 0.3s ease !important;
+}
+
+.startup-overlay-content .loader-led-bar .led-pill.state-idle {
+  background: #252f3d !important;
+  box-shadow: none !important;
+  opacity: 0.35 !important;
+  animation: none !important;
+}
+
+.startup-overlay-content .loader-led-bar .led-pill-1.state-solid {
+  background: #10b981 !important;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.85) !important;
+  opacity: 1 !important;
+  animation: none !important;
+}
+.startup-overlay-content .loader-led-bar .led-pill-2.state-solid {
+  background: #eab308 !important;
+  box-shadow: 0 0 10px rgba(234, 179, 8, 0.85) !important;
+  opacity: 1 !important;
+  animation: none !important;
+}
+.startup-overlay-content .loader-led-bar .led-pill-3.state-solid {
+  background: #f97316 !important;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.85) !important;
+  opacity: 1 !important;
+  animation: none !important;
+}
+.startup-overlay-content .loader-led-bar .led-pill-4.state-solid {
+  background: #ef4444 !important;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.85) !important;
+  opacity: 1 !important;
+  animation: none !important;
+}
+
+.startup-overlay-content .loader-led-bar .led-pill-1.state-pulsing {
+  background: #10b981 !important;
+  animation: pulse-led-1 1.2s ease-in-out infinite !important;
+}
+.startup-overlay-content .loader-led-bar .led-pill-2.state-pulsing {
+  background: #eab308 !important;
+  animation: pulse-led-2 1.2s ease-in-out infinite !important;
+}
+.startup-overlay-content .loader-led-bar .led-pill-3.state-pulsing {
+  background: #f97316 !important;
+  animation: pulse-led-3 1.2s ease-in-out infinite !important;
+}
+.startup-overlay-content .loader-led-bar .led-pill-4.state-pulsing {
+  background: #ef4444 !important;
+  animation: pulse-led-4 1.2s ease-in-out infinite !important;
+}

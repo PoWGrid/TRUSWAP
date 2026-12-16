@@ -1,151 +1,58 @@
-# Chapter 4: Native Vault & Key Management
+# 4. Vault & Key Security
 
-This chapter explains how your private keys are generated, stored, and protected in TRUSWAP, written for both first-time users and security auditors.
+## Mnemonic Generation & Deterministic Derivation
 
----
+TRUSWAP derives all chain accounts from a single mnemonic (`src/core/keys/`):
 
-## 1. Vault Overview (For Beginners)
+- **Mnemonic Creation:** 24-word BIP-39 phrases are generated using `rand::thread_rng()`.
+- **12-Word & 24-Word Standard BIP-39 Seed Derivation:** Both 12-word and 24-word BIP-39 phrases derive keys across all runtime paths (`derive_tru_wallet_from_mnemonic_index`, `derive_base_wallet_from_mnemonic_index`, `derive_solana_wallet_from_mnemonic_index`, `import_seed_phrase`, and `post_derive_preview`) via standard BIP-39 PBKDF2-HMAC-SHA512 (`mnemonic.to_seed("")`).
 
-### What is the Dual-Vault?
-TRUSWAP uses a **Dual-Vault** system. Think of it as a wallet with two separate pockets:
+| Chain | Derivation Path | Curve & Scheme | Address Format |
+| --- | --- | --- | --- |
+| **TRU (P2PKH)** | `m/44'/5526101'/{index}'/0/0` | `secp256k1` ECDSA | Base58Check (`0x41` -> prefix `T`, TRU Core `0x00545255`) |
+| **Base (EVM)** | `m/44'/60'/0'/0/{index}` | `secp256k1` Keccak-256 | Checksummed `0x...` (20 bytes) |
+| **Solana (SPL)** | `m/44'/501'/{index}'/0'` | SLIP-0010 `Ed25519` | Base58 (32 bytes) |
 
-1. **The TRU Pocket**: Holds your native Tokenized Real Utility ($TRU) coins on the Proof-of-Work blockchain. Addresses start with `T`.
-2. **The Base Pocket**: Holds your Ethereum Layer-2 assets (ETH for network fees and USDC stablecoins). Addresses start with `0x`.
+> [!NOTE]
+> Post-quantum WOTS+ (`truq1:<138 or 208 hex>:<16 hex>`) keys are **not** derived inside TRUSWAP from the BIP-39 mnemonic. `truq1:` descriptors are parsed and validated (`src/core/script/mod.rs`) exclusively for TRU block explorer display and as external withdrawal destinations (`POST /api/vault/withdraw`).
 
-<div class="cyber-diagram-box">
-  <div class="diagram-title-bar">
-    <span class="diagram-tag">CRYPTOGRAPHY</span>
-    <span class="diagram-heading">Dual-Vault Key Derivation & Account Architecture</span>
-  </div>
-  <div class="diagram-grid-2">
-    <div class="diagram-node node-tru">
-      <div class="node-badge">🟡 TRU ACCOUNT (POW CHAIN)</div>
-      <div class="node-title">Native Bitcoin-like Script</div>
-      <ul class="node-list">
-        <li><strong>Entropy:</strong> 32-Byte SECP256k1 (256-bit)</li>
-        <li><strong>Backup:</strong> 24-Word Mnemonic or WIF private key</li>
-        <li><strong>Public Key:</strong> 33-Byte Compressed Pubkey</li>
-        <li><strong>Hashing:</strong> HASH160 (SHA256 + RIPEMD160)</li>
-        <li><strong>Address:</strong> Base58Check (starts with <code>T...</code>)</li>
-      </ul>
-    </div>
-    <div class="diagram-node node-base">
-      <div class="node-badge">🔵 BASE ACCOUNT (EVM LAYER-2)</div>
-      <div class="node-title">Ethereum-Compatible Account</div>
-      <ul class="node-list">
-        <li><strong>Entropy:</strong> 12-Word BIP-39 (128-bit)</li>
-        <li><strong>Derivation:</strong> Standard path <code>m/44'/60'/0'/0/0</code></li>
-        <li><strong>Backup:</strong> 12-Word BIP-39 Mnemonic</li>
-        <li><strong>Hashing:</strong> Keccak-256 (Last 20 Bytes)</li>
-        <li><strong>Address:</strong> EIP-55 Checksum Hex (starts with <code>0x...</code>)</li>
-      </ul>
-    </div>
-  </div>
+## Multi-Account Management & Seed Import (`VaultV9`)
+
+`VaultV9` (`PAYLOAD_VERSION_V9 = 0x09`) supports multiple isolated accounts inside one encrypted container (`src/wallet/keystore/types.rs`, `src/api/handlers/accounts.rs`):
+
+- **Per-Account State:** Each `VaultAccountData` stores `index`, `name`, TRU keys/address (`priv_key`, `address`), Base keys/address (`base_priv_key`, `base_address`), `created_at`, originating `mnemonic`, and `derivation_index` (Solana keys/addresses are derived on demand rather than stored in the binary payload). `VaultV9` also persists `active_account_index`, `accounts` (up to `64` accounts validated by `parse_v9_wallet`), `SwapRecord` entries (tagged with `account_index`), and resolved `counterparty_pubkeys` (`[u8; 20]` `hash160` -> compressed secp256k1 pubkey hex) across restarts.
+- **Account APIs (`require_auth`):** Manage accounts via `GET /api/vault/accounts` and `POST /api/vault/accounts/{create,switch,rename,delete}`. Account deletion (`crud::delete_account` & `perform_delete_account`) rejects removing the sole remaining account (`<= 1`) as well as any account holding spendable TRU UTXOs, active swaps (`status == 0`), or pending withdrawals (`status == 4`).
+- **External Seed Import & Preview:** `POST /api/vault/import_seed` imports any 12- or 24-word BIP-39 phrase with a chosen `derivation_index`, while `POST /api/vault/derive_preview` derives up to 10 preview `(index, base_address, tru_address, solana_address)` tuples (`offset <= 999`, `offset + count <= 1000`) without persisting keys (rate-limited to 5 requests/sec).
+
+## Vault Binary Container (`TRUSWAP\x07`)
+
+Wallet state and derived key metadata are persisted in an authenticated, compressed container (`src/wallet/keystore/`):
+
+<div class="doc-formula">
+<div class="doc-formula-label">Vault Storage Pipeline (MAGIC_HEADER_V7)</div>
+<div class="doc-formula-math">Vault Bytes = b"TRUSWAP\x07" [8B] || salt [16B] || nonce [12B] || AES-256-GCM(key, nonce, Deflate(VaultV9), aad=header||salt)</div>
+<div class="doc-formula-note">v1.3.0 uses <code>MAGIC_HEADER_V7</code> (<code>TRUSWAP\x07</code>) exclusively; on first startup, legacy v1–v6 containers (<code>TRUSWAP\x01</code>..<code>TRUSWAP\x06</code>) are preserved as <code>vault.dat.pre-v1.3.0.&lt;ts&gt;.bak</code> before initializing a fresh v1.3.0 wallet, whereas unrecognized headers or AEAD failures abort fail-closed. Decompression enforces a strict 16 MB upper bound before parsing to block decompression bombs.</div>
 </div>
 
-### Why are there two different backup phrases?
-A common question is: *"Why can't I back up everything with just one phrase?"*
+## Hardware Master Key Sealing Hierarchy
 
-- **TRU** is a Bitcoin-like Proof-of-Work blockchain. It uses a 256-bit private key. In TRUSWAP, this is represented as a **24-word BIP-39 mnemonic phrase** or a **WIF key** (a string of letters and numbers starting with `K` or `L`).
-- **Base** is an EVM network compatible with Ethereum. It uses standard **12-word BIP-39 mnemonic phrases** following the industry-standard BIP-44 path (`m/44'/60'/0'/0/0`).
+The 32-byte AES-256-GCM vault key is provisioned and unsealed from `data_dir/.vault.key` variants by `HardwareKeystore::load_or_seal_key` (`src/wallet/hw_keystore/mod.rs`) in strict evaluation order:
 
-By keeping them independent:
-- You can import an existing Ethereum wallet (like MetaMask or Rabby) directly into Base by entering your 12 words.
-- Your TRU keys remain isolated from your EVM keys, ensuring an issue on one network cannot compromise the other.
+| Priority | Platform / Mechanism | Key Artifact | Notes |
+| --- | --- | --- | --- |
+| **1** | **Explicit Password Override** | `TRUSWAP_VAULT_PASSWORD` env | Derives key via Argon2id (`PasswordArgon2id`) using `.vault.salt`. Evaluated **first**, bypassing hardware sealing and `TRUSWAP_STRICT_HARDWARE=1`. |
+| **2** | **Android (`AndroidKeyStore`)** | `.vault.keystore` (`truswap_hw_master_key`) | `TRUSWAP_ANDR_KS1` header + JNI-sealed 32B key (`src/android/keystore.rs`); key material stays in the Android TEE keystore (API 26+ hardware-backed where supported). |
+| **3** | **Linux TPM 2.0** | `.vault.tpm2` via `/dev/tpmrm0` | Requires runtime user membership in group `tss`. Fails hard if `.vault.tpm2` unseal fails or if `TRUSWAP_STRICT_HARDWARE=1` cannot seal TPM 2.0. |
+| **4** | **Windows DPAPI** | `.vault.dpapi` | Sealed with Win32 `CryptProtectData` (`CRYPTPROTECT_UI_FORBIDDEN`) and app entropy; legacy Argon2id host-sealed `.vault.dpapi` files remain readable on Windows. |
+| **5** | **Host Fingerprint Binding** | `.vault.hwseal` (`TRUSWAP_HWSEALV1`) + `.vault.salt` | Argon2id (`m=65536, t=3, p=4`) + AES-256-GCM bound to host hardware identifiers. Creation and unsealing are refused when `TRUSWAP_STRICT_HARDWARE=1`. |
 
-### What are `vault.dat` and `.vault.key`?
-When you run TRUSWAP, two files are created in your data directory:
-- `vault.dat`: An encrypted file containing your private keys and records of active swaps.
-- `.vault.key`: A 32-byte cryptographic secret key that unlocks `vault.dat`.
+<div class="doc-alert doc-alert-warn">
+<div class="doc-alert-title">No Silent Key Regeneration</div>
+If an existing `.vault.keystore`, `.vault.tpm2`, `.vault.dpapi`, or `.vault.hwseal` file fails validation or cannot be unsealed on the current host, startup aborts with an explicit error instead of overwriting or regenerating vault keys.
+</div>
 
-Think of `vault.dat` as a locked physical safe, and `.vault.key` as the physical key that opens it. If an attacker copies your `vault.dat` file, they cannot decrypt it or read your private keys without `.vault.key`.
+## OS Memory Hardening (`src/core/security.rs`)
 
----
-
-## 2. Backup and Recovery Instructions
-
-> [!CAUTION]
-> **Write Down Your Backup Words on Paper**
-> TRUSWAP is non-custodial. There is no customer support, no password reset, and no central database. If your device breaks and you do not have your backup words, your funds cannot be recovered.
-
-### How to Back Up:
-1. Open TRUSWAP at `http://127.0.0.1:8899`.
-2. On the **TRU Vault Card** at the top of the dashboard, click **Export**:
-   - The modal reveals your **24-word BIP-39 mnemonic phrase** and your **WIF Private Key**.
-   - Write them down in order on paper.
-3. On the **Base Vault Card**, click **Export**:
-   - Click the **👁 Show** buttons to reveal your **12-word Base mnemonic phrase** and EVM private key.
-   - Write down the 12 words on paper.
-4. Store your paper backup in a secure, fireproof, and dry location.
-
-### How to Restore Your Wallet:
-- **File Transfer Method (Fastest)**:
-  Copy both `vault.dat` and `.vault.key` from your old machine's `data/` folder into the `data/` folder on your new machine. When TRUSWAP starts, it will automatically decrypt and load your existing keys and active swap states.
-- **Key Derivation from Seed**:
-  You can also restore your accounts in any BIP-39 compatible wallet:
-  - Base account: Import the 12 words into any EVM wallet (derivation path `m/44'/60'/0'/0/0`).
-  - TRU account: Import the WIF private key into any TRU-compatible node or wallet.
-
----
-
-## 3. Cryptographic Specifications (For Developers)
-
-### 3.1 TRU Key Derivation
-- **Entropy**: 256 bits (32 bytes) generated via the operating system's Cryptographically Secure Pseudorandom Number Generator (CSPRNG via `rand::rngs::OsRng`).
-- **Curve**: SECP256k1 elliptic curve.
-- **WIF Encoding**:
-  - Byte `0x80` prepended to private key.
-  - Byte `0x01` appended to indicate compressed public key.
-  - 4-byte double-SHA256 checksum appended.
-  - Encoded with Base58.
-- **24-Word BIP-39**: Derived via `bip39::Mnemonic::from_entropy(priv_key)`.
-- **Public Key**: 33-byte compressed coordinate point (prefixed with `0x02` for even Y or `0x03` for odd Y).
-- **Address**:
-  $$\text{PKH} = \text{RIPEMD-160}(\text{SHA-256}(\text{CompressedPubKey}))$$
-  Version byte `0x41` (decimal 65, producing character `T`) is prepended, followed by a 4-byte double-SHA256 checksum, then Base58Check encoded.
-
-### 3.2 Base EVM Key Derivation
-- **Mnemonic**: 128-bit entropy mapped to 12 words via standard BIP-39.
-- **Derivation Path**: `m/44'/60'/0'/0/0` via BIP-32 and BIP-44 standards.
-- **Public Key**: 64-byte uncompressed coordinate point (excluding leading `0x04` prefix).
-- **Address**:
-  - Hash uncompressed point with `Keccak-256`.
-  - Extract the final 20 bytes (160 bits).
-  - Format as an EIP-55 mixed-case checksum string prefixed with `0x`.
-
----
-
-## 4. Storage Encryption at Rest (`vault.dat`)
-
-All keys and swap states are written to disk in a single compressed, authenticated binary file (`vault.dat`).
-
-### Binary File Structure:
-
-| Byte Offset | Field Name | Data Type | Description |
-|---|---|---|---|
-| `0..8` | Magic Identifier | `[u8; 8]` | ASCII string `TRUSWAP\x04` (Version 4 format) |
-| `8..24` | Salt | `[u8; 16]` | Cryptographic salt generated per file write |
-| `24..N-32` | Ciphertext | `Vec<u8>` | Deflate-compressed, XOR-encrypted binary payload |
-| `N-32..N` | HMAC Tag | `[u8; 32]` | HMAC-SHA256 integrity tag over `(Salt \|\| Ciphertext)` |
-
-### Encryption Pipeline:
-1. **Serialization & Compression**:
-   The `VaultWalletData` struct (containing keys, mnemonics, and active swap states) is serialized and compressed using `flate2::write::DeflateEncoder`. Compression reduces file size and removes repeating plaintext patterns.
-2. **Counter-Mode Keystream (XOR)**:
-   A deterministic keystream is generated using SHA-256:
-   $$\text{Block}_i = \text{SHA-256}(\text{MasterKey} \parallel \text{Salt} \parallel \text{Counter}_{\text{LE32}})$$
-   Each 32-byte chunk of compressed payload is XORed with its corresponding keystream block.
-3. **HMAC-SHA256 Authentication**:
-   A 32-byte HMAC-SHA256 signature is calculated across `(Salt || Ciphertext)` using the master key. When loading, the HMAC is verified first. If a single byte has been modified or corrupted, loading fails immediately before decryption.
-4. **POSIX File Permissions (`0o600`)**:
-   On Linux and macOS, both `vault.dat` and `.vault.key` are created with strict `0o600` permissions (read/write only by the process owner). Other user accounts on the machine cannot open or read the files.
-5. **Atomic Write Replacement**:
-   To prevent corrupt files during power outages, new data is written to a temporary file (`vault.dat.tmp`), flushed to disk with `sync_all()`, and atomically renamed to `vault.dat`.
-
----
-
-## 5. In-Memory Security
-
-- **Short-Lived Keys**: Private keys are held in memory only for the duration of transaction signing and dropped immediately after use.
-- **Log Sanitization**: Private keys, mnemonics, and preimages are never printed to terminal logs, debug files, or error messages.
-- **Loopback Binding**: The local web dashboard binds strictly to `127.0.0.1`. Other devices on your local Wi-Fi cannot connect to your wallet interface unless you explicitly run with `--dev`.
+- **Dump Prevention:** Sets `PR_SET_DUMPABLE=0` on Linux and Android processes (`#[cfg(any(target_os = "linux", target_os = "android"))]`) to block `ptrace` attachment and core dump generation.
+- **Memory Locking:** Sensitive key buffers are pinned in physical RAM using `mlock` + `MADV_DONTDUMP` (Linux & Android) and `VirtualLock` (Windows) so secret material is excluded from swapfiles and crash dumps.
+- **Zeroization:** Transient signing secrets (such as 32-byte Ed25519 seed slices extracted in `signing_key_from_64` in `src/chains/solana/pda.rs`) are wiped immediately via `zeroize::Zeroize` after key construction.

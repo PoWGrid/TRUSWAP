@@ -1,0 +1,245 @@
+
+.ob-btn-trade.ob-btn-buy:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.ob-btn-trade.ob-btn-sell {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: #ffffff;
+  box-shadow: 0 0 6px rgba(244, 63, 94, 0.3);
+}
+
+.ob-btn-trade.ob-btn-sell:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+}
+
+.ob-btn-trade.ob-btn-cancel {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.ob-btn-trade.ob-btn-cancel:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #ffffff;
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.ob-btn-trade.ob-btn-claim {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.3);
+}
+
+.ob-btn-trade.ob-btn-claim:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+/* ==========================================================================
+   TRADE COCKPIT PANEL (Spot Limit Order - Cockpit Telemetry Aesthetic)
+   ========================================================================== */
+
+.exchange-trade-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8) !important;
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* Header Cockpit Strip */
+.trade-card-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  background: linear-gradient(180deg, #252e39 0%, #1c242e 45%, #151d26 100%) !important;
+  border: 1px solid rgba(80, 100, 120, 0.45) !important;
+  border-radius: 16px 16px 0 0 !important;
+  padding: 12px 18px 12px 18px !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08) !important;
+  position: relative !important;
+  margin-bottom: 0 !important;
+}
+
+.trade-header-left {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+/* LED Indicator in Header */
+.trade-card-led-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 180px !important;
+}
+
+.trade-card-led-bar .led-pill {
+  flex: 1 !important;
+  height: 4px !important;
+  border-radius: 9999px !important;
+  background: #252f3d !important;
+  transition: all 0.3s ease !important;
+}
+
+.trade-card-led-bar .led-pill-1 {
+  background: #10b981 !important;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8) !important;
+}
+
+.trade-card-led-bar .led-pill-2 {
+  background: #eab308 !important;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.8) !important;
+}
+
+.trade-card-led-bar .led-pill-3 {
+  background: #f97316 !important;
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.8) !important;
+}
+
+.trade-card-led-bar .led-pill-4 {
+  background: #ef4444 !important;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+}
+
+.trade-card-led-bar .led-pill-5 {
+  background: #242e3a !important;
+  box-shadow: none !important;
+}
+
+.trade-card-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 1.12rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.2px !important;
+}
+
+.trade-title-bolt {
+  color: #f59e0b !important;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6)) !important;
+  font-size: 1.2rem !important;
+}
+
+.trade-header-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+
+/* Direction Switcher (Buy TRU / Sell TRU) */
+.trade-direction-tabs {
+  display: inline-flex !important;
+  background: #111720 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  padding: 3px !important;
+  gap: 4px !important;
+  margin-bottom: 0 !important;
+}
+
+.trade-direction-tabs .btn-action {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #94a3b8 !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  padding: 5px 14px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.trade-direction-tabs .btn-action.btn-tab-buy.active {
+  background: rgba(16, 185, 129, 0.15) !important;
+  border: 1.5px solid #10b981 !important;
+  color: #34d399 !important;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.35) !important;
+}
+
+.trade-direction-tabs .btn-action.btn-tab-sell.active {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1.5px solid #ef4444 !important;
+  color: #f87171 !important;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.35) !important;
+}
+
+.trade-direction-tabs .btn-action:hover:not(.active) {
+  color: #f1f5f9 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Available Balance Badge */
+.trade-balance-row {
+  background: #10161f !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px !important;
+  padding: 6px 14px !important;
+  font-size: 0.78rem !important;
+  font-family: var(--font-mono) !important;
+  color: #94a3b8 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-bottom: 0 !important;
+  white-space: nowrap !important;
+}
+
+.trade-balance-row strong {
+  font-weight: 700 !important;
+}
+
+/* Badge on the right */
+.trade-order-badge {
+  font-family: var(--font-mono) !important;
+  font-size: 0.7rem !important;
+  font-weight: 800 !important;
+  padding: 5px 12px !important;
+  background: rgba(0, 200, 224, 0.08) !important;
+  border: 1px solid #00c8e0 !important;
+  border-radius: 6px !important;
+  color: #38bdf8 !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Main Form Body */
+.trade-form-body {
+  background: linear-gradient(180deg, #131a23 0%, #0e141c 100%) !important;
+  border: 1px solid rgba(80, 100, 120, 0.45) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 0 16px 16px !important;
+  padding: 16px 20px 18px 20px !important;
+  position: relative !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.05) !important;
+}
+
+
+
+/* 3-Column Grid */
+.trade-inputs-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 16px !important;
+  margin-bottom: 14px !important;
+}
+
+.trade-input-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 6px !important;
+}

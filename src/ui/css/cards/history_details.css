@@ -1,0 +1,242 @@
+
+.trade-input-header .input-label {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  color: #94a3b8 !important;
+  font-family: var(--font-mono) !important;
+}
+
+.trade-input-hint {
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  color: #00c8e0 !important;
+  cursor: pointer !important;
+  text-decoration: underline dotted !important;
+  text-underline-offset: 2px !important;
+  transition: all 0.2s ease !important;
+}
+
+.trade-input-hint:hover {
+  color: #38bdf8 !important;
+  filter: drop-shadow(0 0 4px #00c8e0) !important;
+}
+
+/* Mesh-textured Recessed Input Field */
+.trade-mesh-input {
+  background-color: #080d14 !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px) !important;
+  background-size: 4px 4px !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8) !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 4px 12px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.trade-mesh-input:focus-within {
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8), 0 0 10px rgba(56, 189, 248, 0.25) !important;
+}
+
+.trade-mesh-input input.custom-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 8px 4px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  flex: 1 !important;
+  width: 100% !important;
+}
+
+.trade-mesh-input input.input-amount-tru {
+  color: #fbbf24 !important;
+}
+
+.trade-mesh-input .input-adornment {
+  font-family: var(--font-mono) !important;
+  font-size: 0.85rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px !important;
+  padding-left: 6px !important;
+  user-select: none !important;
+}
+
+.trade-mesh-input .adornment-usdc {
+  color: #38bdf8 !important;
+}
+
+.trade-mesh-input .adornment-tru {
+  color: #f59e0b !important;
+}
+
+/* HTLC Safety Timelock Dropdown */
+.trade-select-wrapper {
+  position: relative !important;
+}
+
+.trade-timelock-select {
+  background: linear-gradient(180deg, #25313d 0%, #19212a 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 8px !important;
+  padding: 11px 14px !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1) !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 14px !important;
+  padding-right: 36px !important;
+}
+
+.trade-timelock-select:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.3) !important;
+}
+
+/* Bottom Bar */
+.trade-bottom-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 16px !important;
+  align-items: center !important;
+}
+
+/* Range Slider under Input */
+.trade-slider-container {
+  margin-top: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  user-select: none !important;
+}
+
+.trade-slider-container.hidden-slider {
+  display: none !important;
+}
+
+.trade-slider-track-wrap {
+  position: relative !important;
+  width: 100% !important;
+  height: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.trade-pct-slider {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 100% !important;
+  height: 6px !important;
+  border-radius: 4px !important;
+  background: #182230 !important;
+  outline: none !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7) !important;
+  transition: all 0.15s ease !important;
+}
+
+.slider-usdc {
+  background: linear-gradient(to right, #38bdf8 0%, #0284c7 var(--slider-pct, 0%), #182230 var(--slider-pct, 0%), #182230 100%) !important;
+}
+
+.slider-tru {
+  background: linear-gradient(to right, #fbbf24 0%, #d97706 var(--slider-pct, 0%), #182230 var(--slider-pct, 0%), #182230 100%) !important;
+}
+
+.trade-pct-slider::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 10px #38bdf8, 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.trade-pct-slider.slider-tru::-webkit-slider-thumb {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 10px #fbbf24, 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+.trade-pct-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.22) !important;
+}
+
+.trade-pct-slider::-moz-range-thumb {
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 10px #38bdf8, 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.trade-pct-slider.slider-tru::-moz-range-thumb {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 10px #fbbf24, 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+.trade-pct-slider::-moz-range-thumb:hover {
+  transform: scale(1.22) !important;
+}
+
+/* Slider Marks (0%, 25%, 50%, 75%, 100%) */
+.trade-slider-marks {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 0 2px !important;
+}
+
+.slider-mark {
+  font-family: var(--font-mono) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+}
+
+.slider-mark:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  transform: translateY(-1px) !important;
+}
+
+.slider-usdc-marks .slider-mark.active {
+  color: #38bdf8 !important;
+  font-weight: 800 !important;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.7) !important;
+}
+
+.slider-tru-marks .slider-mark.active {
+  color: #fbbf24 !important;
+  font-weight: 800 !important;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.7) !important;
+}
+
+.trade-bottom-info {
+  grid-column: span 2 !important;
+  display: flex !important;
+  align-items: center !important;
+}

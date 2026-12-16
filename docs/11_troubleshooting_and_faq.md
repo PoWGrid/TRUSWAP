@@ -1,82 +1,40 @@
-# Chapter 11: Troubleshooting, FAQ & Configuration
+# 11. Troubleshooting & FAQ
 
-This chapter provides answers to common user questions, solutions to error messages, and a complete command-line reference for operators.
+## Network & RPC Connectivity
 
----
+**Which networks does TRUSWAP connect to?**
+TRUSWAP connects to **TRU Mainnet** (`P2PKH` prefix `T`, TCP port `21833`), **Base Mainnet** (`Chain ID 8453`), and **Solana Mainnet-Beta** (`Chain ID 101`), while routing orderbook messages over `wss://tru.powgrid.xyz/orderbook`.
 
-## 1. Frequently Asked Questions (FAQ)
+**Why do Base or Solana calls log HTTP `429` or failover messages?**
+Public JSON-RPC endpoints enforce rate limits (`HTTP 429` / JSON-RPC `-32005`). On Base, `BASE_MAINNET_FALLBACK_RPCS` (`src/config/networks.rs`) and `EvmSigner::MAINNET_FALLBACK_RPCS` (`src/chains/evm/signer/mod.rs`) both include all six endpoints (`https://mainnet.base.org`, `https://base-rpc.publicnode.com`, `https://1rpc.io/base`, `https://base.llamarpc.com`, `https://base.meowrpc.com`, and `https://base.drpc.org`), failing over immediately across endpoints on throttling or transient errors. On Solana, `SOLANA_MAINNET_FALLBACK_RPCS` fails over across `https://api.mainnet-beta.solana.com`, `https://solana-rpc.publicnode.com`, `https://api.mainnet.solana.com`, and `https://solana.publicnode.com`, honoring numeric HTTP `429` `Retry-After` headers clamped to `500 ms`–`10,000 ms` and falling back to exponential backoff (`1,000 ms`, `2,000 ms`, `4,000 ms`, capped at `6,000 ms`) when `Retry-After` is absent or on `-32005` (`350 ms * (attempt + 1)` for non-rate-limit transient errors).
 
-### How much does it cost to use TRUSWAP?
-**TRUSWAP charges 0.00% protocol fees.**  
-There are no exchange commissions, registration costs, or deposit/withdrawal fees. You only pay standard on-chain blockchain transaction fees:
-- **On TRU**: A standard mining transaction fee (typically around 0.001 TRU).
-- **On Base**: A fraction of a cent in native ETH (typically $0.001 to $0.01).
+**Why does Solana retain `0.00089 SOL` when transferring native SOL?**
+TRUSWAP preserves a `890,880`-lamport (`0.00089 SOL`) rent-exemption floor (`src/chains/solana/`) so the account stays live and rent-exempt for signing subsequent HTLC claim or refund transactions.
 
-### Do I need to create an account or verify my identity (KYC)?
-**No.** TRUSWAP is open-source software running directly on your computer or phone. There are no accounts, email addresses, phone numbers, passwords, or central servers.
+## Swap Recovery & Stalled Peers
 
-### Why does the app say "Insufficient Gas" when I have enough USDC?
-On the Base network, token transfers and smart contract calls require native **ETH** to pay for network processing ("gas"). Even if you have 1,000 USDC, you cannot execute transactions without a tiny amount of ETH. Sending **$1.00 to $2.00 worth of ETH on Base** to your wallet is sufficient for dozens of swaps.
+**What happens if a counterparty goes offline before any transaction is broadcast?**
+The swap engine (`should_expire_step2_handshake` in `src/swap/engine/refund.rs`) clears idle matched `step == 2` handshakes locally after `600 s` (extending to `1,800 s` when an on-chain counterparty lock or local counter-chain hint is present, or expiring once `timelock` elapses). You can also abort an unmatched or pre-lock swap explicitly through `POST /api/swap/abort`, whereas swaps at `step >= 2` with active or unverified on-chain/mempool locks fail closed to prevent stranding funds.
 
-### Why is my swap waiting for block confirmations?
-Proof-of-Work blockchains like TRU can occasionally experience orphaned blocks or short chain reorganizations. To ensure a deposit is irreversible before the buyer locks their USDC on Base, TRUSWAP requires **6 confirmed blocks** on the TRU network. This process takes a few minutes.
+**What happens if funds are already locked on-chain and the counterparty stops responding?**
+Wait until the HTLC `timelock` expires on-chain (block/slot timestamp on Base/Solana, or median-time-past `mtp >= timelock` on TRU), then the autonomous sweeper or manual refund path executes the unilateral refund (`BaseHTLC` `refund` on Base, `RefundSwap` `0x02` on Solana, or `OP_CHECKLOCKTIMEVERIFY` spend on TRU). Funds return directly to your wallet address.
 
-### What happens if the other trader disappears or closes their app?
-If the counterparty abandons the swap, your funds are safe:
-- When the timelock window expires (24 or 48 hours depending on your role), TRUSWAP will display a **Refund** button.
-- Clicking **Refund** executes the refund path in the contract/script, returning 100% of your principal to your wallet.
+**What if a USDC claim or refund reverts because the recipient token account is frozen?**
+On Base, `BaseHTLC` credits `pendingWithdrawals`; recover via `POST /api/vault/withdraw-pending-base`. On Solana, `solana_htlc` transitions escrow to `PendingWithdrawal`; `POST /api/vault/withdraw-pending-solana` invokes `WithdrawPending` (`0x04`) for swaps whose authorized on-chain pending withdrawal owner (`receiver` on claim freeze or `sender` on refund freeze via `get_pending_withdrawal_info`) matches an account in your vault.
 
-### Can I use the same wallet on both my phone and computer?
-Yes. Click **Export** on the TRU Vault Card and Base Vault Card on your primary device to view your backup phrases (24 words for TRU and 12 words for Base). On desktop devices, you can also copy your `data/vault.dat` and `data/.vault.key` files directly to the other computer's `data/` folder.
+## Vault, Hardware Keys & Localhost Access
 
-### How do I inspect my individual UTXOs and unspent coin outputs?
-On the **TRU Vault Card** at the top left of the dashboard, click the **UTXO Ledger** link. A modal opens listing all unspent outputs with their TXID, output index (`vout`), value in TRU and raw atoms, confirmation count, and lock status.
+**Linux logs `TPM 2.0 detected on machine, but /dev/tpmrm0 access denied`. How do I fix it?**
+Add the runtime OS user to the `tss` group so `/dev/tpmrm0` is accessible, or leave `TRUSWAP_STRICT_HARDWARE` unset so the node seals `.vault.hwseal` with Argon2id host binding instead.
 
-### How do I view live blockchain blocks and transactions?
-Click the **`🔍 TRU #<Height>`** badge in the top header bar, or navigate directly to `http://127.0.0.1:8899/explorer`. The built-in explorer lets you search by block height, hash, TXID, or address.
+**Vault startup aborts with `Existing TPM 2.0/Windows DPAPI sealed key ... could not be unsealed`, `Hardware authentication failed`, or `Existing encrypted vault ... could not be unlocked`.**
+TRUSWAP intentionally refuses silent key regeneration or destructive resets when an existing `.vault.dpapi` (Windows DPAPI), `.vault.tpm2` (Linux TPM 2.0), `.vault.hwseal` (Argon2id host-fingerprint seal), or encrypted `vault.dat` container cannot be unlocked. Check `/dev/tpmrm0` permissions (`tss` group) or `TRUSWAP_VAULT_PASSWORD`, and restore the wallet on a new machine or OS installation using your 12- or 24-word BIP-39 mnemonic.
 
-### Where can I read the full documentation inside the app?
-Scroll to the footer at the bottom of the page and click **📖 The TRUSWAP Book**, or navigate directly to `http://127.0.0.1:8899/docs`.
+**Can an Android vault be transferred using `adb backup`?**
+No. Although `AndroidManifest.xml` explicitly disables backups via `android:allowBackup="false"` (`build_apk.sh`), `AndroidKeyStore` keys (`truswap_hw_master_key`) are non-exportable and bound to the device keystore installation so copied `.vault.keystore` / `vault.dat` files cannot be unsealed elsewhere. Always restore from your 12- or 24-word BIP-39 seed phrase.
 
----
+**Local `curl` requests to protected `/api/vault/` endpoints return `401 Unauthorized`.**
+Every protected API route requires authentication via `X-Session-Token`, `Authorization: Bearer <token>`, `?token=<token>`, or a valid `truswap_auth` cookie. On Desktop, initial browser access to `/` presents the single-use `?init_token=<launch_token>` printed by the node at startup (which sets the `HttpOnly` `truswap_auth` cookie); on Android, the native WebView launcher supplies `?init_token=<launch_token>` automatically and retains `truswap_auth` across Activity restarts. Public `/explorer` and `/docs` routes never provision session credentials.
 
-## 2. Common Errors & How to Fix Them
-
-### 1. "Camera permission denied" on Android
-- **Cause**: Android blocked access to the camera hardware.
-- **Solution**: Open your phone's **Settings** $\rightarrow$ **Apps** $\rightarrow$ **TRUSWAP** $\rightarrow$ **Permissions** $\rightarrow$ **Camera** $\rightarrow$ Select **"Allow only while using the app"**.
-
-### 2. "Base RPC timeout or 429 Too Many Requests"
-- **Cause**: The default public Base RPC endpoint (`https://mainnet.base.org`) is experiencing rate-limiting during high traffic.
-- **Solution**: Launch TRUSWAP with an alternate public or private RPC endpoint:
-  ```bash
-  ./truswap --base-rpc https://base-rpc.publicnode.com
-  ```
-
-### 3. "No peers connected on TRU network"
-- **Cause**: Outbound TCP port `21833` may be blocked by your local network or firewall.
-- **Solution**: Ensure your firewall allows outbound TCP traffic on port `21833`, or supply alternative peer addresses using `--tru-seeds`.
-
----
-
-## 3. Command-Line Reference & Configuration
-
-TRUSWAP can be customized via command-line flags or environment variables:
-
-| Flag | Default | Environment Variable | Description |
-|---|---|---|---|
-| `--bind <IP:PORT>` | `127.0.0.1:8899` | `BIND_ADDR` | Local web dashboard and API server address |
-| `--dev` | `false` | `TRUSWAP_DEV=1` | Binds to `0.0.0.0:8899` to allow access from local network |
-| `--mainnet` | `true` | `TRUSWAP_TESTNET=0` | Run on Base Mainnet (`8453`) |
-| `--testnet` | `false` | `TRUSWAP_TESTNET=1` | Run on Base Sepolia testnet (`84532`) |
-| `--data-dir <PATH>` | `./data` | `DATA_DIR` | Directory storing `vault.dat`, `tru.dat`, and `.vault.key` |
-| `--tru-seeds <LIST>` | Hardcoded list | `TRU_SEEDS` | Comma-separated list of TRU Proof-of-Work seed nodes (`IP:21833`) |
-| `--base-rpc <URL>` | `https://mainnet.base.org` | `BASE_RPC_URL` | Base Layer-2 JSON-RPC endpoint |
-| `--base-wss <URL>` | `wss://mainnet.base.org` | `BASE_WSS_URL` | Base WebSocket endpoint for event monitoring |
-| `--htlc <ADDRESS>` | `0x812b...4DF` | `BASE_HTLC_CONTRACT` | Address of deployed `BaseHTLC` smart contract |
-| `--usdc <ADDRESS>` | `0x8335...913` | `BASE_USDC_CONTRACT` | Address of Circle USDC token contract |
-| `--relay` | `false` | `TRUSWAP_RELAY=1` | Run node as an orderbook relay message router |
-| `--relay-node <URL>` | `wss://tru.powgrid.xyz/orderbook` | `TRUSWAP_RELAY_NODE` | Orderbook relay node WebSocket endpoint to connect to |
-| `--blazing` | `true` (if relay) | `RELAY_MODE=blazing` | Standard relay capacity profile (handles up to 5,000 concurrent client streams) |
-| `--ultrablazing` | `false` | `RELAY_MODE=ultrablazing` | High-capacity relay profile (tunes Linux limits to 1,000,000 file descriptors) |
-| `--resync` | `false` | `RESYNC=1` | Clear local block cache and re-download headers from genesis |
+**When should I pass `--standard` (`--blazing`) vs `--highload` (`--ultrablazing`)?**
+`RelayMode` applies only to `--relay` servers: `--standard` (alias `--blazing`) monitors Base/Solana balances via `5 s` HTTP polling and caps `max_relay_clients` at `5,000`, whereas `--highload` (alias `--ultrablazing`) enables upstream WSS subscriptions/sweeps and raises `max_relay_clients` to `100,000`. Desktop and mobile client nodes always maintain a persistent WebSocket connection to the relay (`RelayClient::start_background`) without `5 s` orderbook polling, and `--relay` raises Linux `RLIMIT_NOFILE` to `1,048,576` unconditionally in both relay modes.

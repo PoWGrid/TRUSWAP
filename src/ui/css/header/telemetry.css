@@ -1,0 +1,248 @@
+/* --- Chain Badges, Telemetry & Responsive Rules --- */
+.chain-badge {
+  background: rgba(255, 184, 0, 0.14);
+  border: 1px solid rgba(255, 184, 0, 0.45);
+  color: #ffb800;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  font-family: var(--font-mono);
+  line-height: 1.2;
+}
+
+.chain-height-val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+}
+
+.chain-pod-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.chain-peer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00ff66;
+  box-shadow: 0 0 8px #00ff66;
+  flex-shrink: 0;
+  transition: all 0.3s;
+  animation: pulse-dot 2.5s infinite;
+}
+
+.chain-peer-dot.syncing {
+  background: #ffb800;
+  box-shadow: 0 0 8px #ffb800;
+}
+
+.chain-peers-text {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+/* Mempool inside Combined Pod */
+.chain-pod-mempool {
+  color: #38bdf8;
+}
+
+.chain-pod-mempool:hover {
+  background: rgba(0, 212, 255, 0.12);
+}
+
+.chain-pod-mempool:hover .mempool-pod-val {
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+}
+
+.mempool-pod-label {
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: #38bdf8;
+  letter-spacing: 0.2px;
+}
+
+.mempool-pod-val {
+  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #00f0ff;
+  letter-spacing: 0.3px;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.pod-glow-rim {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+  opacity: 0.7;
+}
+
+.pod-glow-rim.top {
+  top: 0;
+}
+
+.pod-glow-rim.bottom {
+  bottom: 0;
+}
+
+/* Responsive Rules for Header */
+@media (max-width: 1040px) {
+  .mecha-vent-grille {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  header {
+    width: calc(100% - 24px);
+    margin: 8px auto 0 auto;
+    padding: 8px 12px;
+    min-height: 54px;
+  }
+  .mecha-header-inner {
+    padding: 0 4px;
+    gap: 12px;
+  }
+  .mecha-brand-title {
+    font-size: 1.15rem;
+  }
+  .mecha-brand-tagline {
+    display: none;
+  }
+  .mecha-chain-pod {
+    padding: 0 8px;
+    height: 36px;
+    gap: 8px;
+  }
+  .chain-height-val {
+    font-size: 0.84rem;
+  }
+  .chain-peers-text {
+    font-size: 0.74rem;
+  }
+  .mempool-pod-label {
+    display: none;
+  }
+  .mempool-pod-val {
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 680px) {
+  header {
+    width: calc(100% - 16px);
+    margin: 6px auto 0 auto;
+    height: auto;
+    min-height: auto;
+    padding: 10px 10px 10px 10px;
+    border-radius: 14px;
+  }
+  .mecha-led-rail {
+    left: 12px;
+    right: 12px;
+  }
+  .mecha-header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    width: 100%;
+  }
+  .mecha-brand {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .mecha-brand-info {
+    align-items: flex-start;
+    text-align: left;
+    height: auto;
+  }
+  .mecha-telemetry {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .mecha-chain-pod {
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-between;
+    height: 34px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .chain-badge {
+    font-size: 0.58rem;
+    padding: 1px 4px;
+  }
+  .chain-height-val {
+    font-size: 0.8rem;
+  }
+  .chain-peers-text {
+    font-size: 0.72rem;
+  }
+  .mempool-pod-label {
+    display: none;
+  }
+  .mempool-pod-val {
+    font-size: 0.74rem;
+  }
+  .mecha-online-text {
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 420px) {
+  header {
+    width: calc(100% - 12px);
+    margin: 4px auto 0 auto;
+    padding: 8px 8px 8px 8px;
+  }
+  .mecha-brand-title {
+    font-size: 1.05rem;
+  }
+  .mecha-brand-version {
+    font-size: 0.62rem;
+    padding: 1px 5px;
+  }
+  .mecha-chain-pod {
+    padding: 0 6px;
+    height: 32px;
+    gap: 4px;
+  }
+  .chain-height-val {
+    font-size: 0.74rem;
+  }
+  .chain-peers-text {
+    font-size: 0.66rem;
+  }
+  .mempool-pod-val {
+    font-size: 0.68rem;
+  }
+  .mecha-online-text {
+    font-size: 0.68rem;
+  }
+  .chain-pod-divider {
+    height: 14px;
+  }
+}
+

@@ -1,0 +1,264 @@
+    /* Atomic Swap Outcome Cards */
+    .outcome-grid {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      position: relative;
+    }
+
+    .outcome-card {
+      flex: 1;
+      border-radius: 10px;
+      padding: 16px;
+      background: #090e1a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .outcome-card.success {
+      border-left: 4px solid var(--accent-green);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, #080c14 100%);
+    }
+
+    .outcome-card.refund {
+      border-left: 4px solid var(--accent-gold);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, #080c14 100%);
+    }
+
+    .outcome-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .outcome-icon {
+      font-size: 1.1rem;
+    }
+
+    .outcome-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .outcome-condition {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .outcome-points {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .outcome-points li strong {
+      color: #fff;
+    }
+
+    .outcome-divider-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-dim);
+      background: #0d1322;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 12px;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    /* UI Tour Blueprint Card */
+    .ui-tour-diagram .ui-mockup-frame {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #05070c;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .ui-mockup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #0c1220;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent-cyan);
+    }
+
+    .ui-mockup-vaults {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mockup-card {
+      background: #090e1a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    .mockup-card.tru-card { border-top: 2px solid var(--accent-gold); }
+    .mockup-card.base-card { border-top: 2px solid #3b82f6; }
+
+    .mockup-card .card-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .mockup-card .card-detail {
+      color: #94a3b8;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+
+    .mockup-card .card-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .mockup-card .pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: var(--text-dim);
+    }
+
+    .ui-mockup-section {
+      background: #090e1a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .ui-mockup-section .section-title {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .mockup-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .mockup-table-preview {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mockup-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: rgba(0, 240, 255, 0.04);
+      border-radius: 4px;
+      color: #e2e8f0;
+    }
+
+    .mockup-row .action-btn {
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    /* Flow Steps Architecture Cards */
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #090e1a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .flow-step.node-tru {
+      border-left: 3px solid var(--accent-gold);
+    }
+
+    .flow-step.node-base {
+      border-left: 3px solid #3b82f6;
+    }
+
+    .flow-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .flow-step-content {
+      flex: 1;
+    }
+
+    .flow-step-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .flow-step-desc {
+      font-size: 0.84rem;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    .flow-step-desc code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.08);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }

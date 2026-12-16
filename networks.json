@@ -1,0 +1,78 @@
+{
+  "version": "1.3.0",
+  "description": "Centralized TRUSWAP On-Chain Networks, Contracts, RPCs and Explorer Endpoints Configuration",
+  "networks": {
+    "base_mainnet": {
+      "chain_id": 8453,
+      "name": "Base",
+      "rpc_url": "https://mainnet.base.org",
+      "wss_url": "wss://mainnet.base.org",
+      "explorer_url": "https://basescan.org",
+      "htlc_contract": "0x4D493a165A1d002a521BD1FC77c4088C785Daf8e",
+      "usdc_contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "fallback_rpcs": [
+        "https://mainnet.base.org",
+        "https://base-rpc.publicnode.com",
+        "https://1rpc.io/base",
+        "https://base.llamarpc.com",
+        "https://base.meowrpc.com",
+        "https://base.drpc.org"
+      ]
+    },
+    "base_sepolia": {
+      "chain_id": 84532,
+      "name": "Base Sepolia",
+      "rpc_url": "https://sepolia.base.org",
+      "wss_url": "wss://sepolia.base.org",
+      "explorer_url": "https://sepolia.basescan.org",
+      "htlc_contract": "0xdEfC528f26aD607ed65CcF24149CA72FA074b6a4",
+      "usdc_contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "fallback_rpcs": [
+        "https://sepolia.base.org",
+        "https://base-sepolia-rpc.publicnode.com",
+        "https://gateway.tenderly.co/public/base-sepolia",
+        "https://base-sepolia.blockpi.network/v1/rpc/public"
+      ]
+    },
+    "solana_mainnet": {
+      "chain_id": 101,
+      "name": "Solana",
+      "rpc_url": "https://api.mainnet-beta.solana.com",
+      "explorer_url": "https://explorer.solana.com",
+      "solscan_url": "https://solscan.io",
+      "htlc_program_id": "Ei25k7xHyc21E5XffxvHpiJHNdwaiXF4TEpnVZv6EjKt",
+      "usdc_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "fallback_rpcs": [
+        "https://api.mainnet-beta.solana.com",
+        "https://solana-rpc.publicnode.com",
+        "https://api.mainnet.solana.com",
+        "https://solana.publicnode.com"
+      ]
+    },
+    "solana_devnet": {
+      "chain_id": 103,
+      "name": "Solana Devnet",
+      "rpc_url": "https://api.devnet.solana.com",
+      "explorer_url": "https://explorer.solana.com/?cluster=devnet",
+      "solscan_url": "https://solscan.io?cluster=devnet",
+      "htlc_program_id": "Ei25k7xHyc21E5XffxvHpiJHNdwaiXF4TEpnVZv6EjKt",
+      "usdc_mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+      "fallback_rpcs": [
+        "https://api.devnet.solana.com",
+        "https://solana-devnet.api.onfinality.io/public"
+      ]
+    },
+    "tru_pow": {
+      "name": "TRU Proof-of-Work",
+      "default_port": 21833,
+      "seeds": [
+        "137.184.68.43:21833",
+        "193.181.216.10:21833"
+      ]
+    },
+    "relay": {
+      "default_node_url": "wss://tru.powgrid.xyz/orderbook"
+    }
+  }
+}
+

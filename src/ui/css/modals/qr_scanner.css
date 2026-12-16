@@ -1,0 +1,248 @@
+
+.log-ts {
+  color: #38bdf8;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.log-guard {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.log-hex {
+  color: #22d3ee;
+}
+
+/* Footer */
+.audit-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 20px;
+  background: #141c25;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.audit-footer-status {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-family: var(--font-mono);
+  letter-spacing: 0.2px;
+}
+
+@media (max-width: 640px) {
+  .audit-step-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .tracker-automation-bar {
+    padding: 5px 8px;
+    gap: 6px;
+    margin: 7px 0;
+  }
+  .tracker-automation-tag {
+    font-size: 0.65rem;
+  }
+  .tracker-automation-preview {
+    font-size: 0.68rem;
+  }
+  .btn-open-audit-modal {
+    padding: 2px 7px;
+    font-size: 0.67rem;
+    flex-shrink: 0;
+  }
+}
+
+/* --- Destination Address Actions: Paste & QR Scanner --- */
+.addr-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.addr-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 7px;
+  color: #38bdf8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  line-height: 1.2;
+}
+
+.addr-action-btn:hover {
+  background: rgba(0, 240, 255, 0.2);
+  border-color: #00f0ff;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.addr-action-btn:active {
+  transform: translateY(0);
+}
+
+.addr-action-btn svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+/* Base Modal Variant for Address Action Buttons (Blue Theme matching Base) */
+.addr-action-btn-base {
+  background: rgba(0, 82, 255, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #60a5fa;
+}
+
+.addr-action-btn-base:hover {
+  background: rgba(0, 82, 255, 0.28);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 82, 255, 0.5);
+}
+
+/* Solana Modal Variant for Address Action Buttons (Purple/Green Theme matching Solana) */
+.addr-action-btn-solana {
+  background: rgba(153, 69, 255, 0.12);
+  border-color: rgba(20, 241, 149, 0.35);
+  color: #14F195;
+}
+
+.addr-action-btn-solana:hover {
+  background: rgba(153, 69, 255, 0.28);
+  border-color: #14F195;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(20, 241, 149, 0.5);
+}
+
+/* --- QR Code Scanner Modal Styles --- */
+.qr-scanner-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(4, 7, 13, 0.88) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 120000 !important;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.qr-scanner-card {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(180deg, #131722 0%, #0a0d14 100%);
+  border: 1.5px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(0, 240, 255, 0.25);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: modalScaleIn 0.22s ease-out;
+  position: relative;
+}
+
+.qr-scanner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.qr-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.qr-header-icon {
+  font-size: 1.15rem;
+}
+
+.qr-target-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 240, 255, 0.15);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  color: #38bdf8;
+  font-family: var(--font-mono);
+  letter-spacing: 0.5px;
+}
+
+.qr-scanner-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.qr-viewport-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 320px;
+  background: #000000;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+}
+
+#qr-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qr-viewfinder {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  right: 12%;
+  bottom: 12%;
+  pointer-events: none;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.45);
+  border-radius: 14px;
+  transition: all 0.25s ease;
+}
+
+.qr-viewfinder.qr-success-pulse {
+  border-color: #34d399 !important;
+  box-shadow: 0 0 30px #34d399, 0 0 0 4000px rgba(0, 0, 0, 0.3) !important;
+}
+
+.qr-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: #00f0ff;
+  border-style: solid;
+  border-width: 0;
+}

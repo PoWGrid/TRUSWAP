@@ -10,13 +10,21 @@ target/
 *.apk
 *.aab
 *.idsig
+*.dex
+!src/tru_chrome_client.dex
 
 # Screenshots & captures
 screen_*.png
 *.png
+!res/**/*.png
+!icons/**/*.png
+!src/ui/images/*.png
 
 # Data directories & databases
 /data
+/data*
+/android_app/
+*.backup*
 *.sqlite
 *.sqlite3
 *.db
@@ -24,7 +32,6 @@ screen_*.png
 # Logs & process files
 *.log
 *.pid
---help/
 
 # Environment files & secrets
 .env
@@ -37,7 +44,14 @@ WALLETS.md
 *.crt
 *.pfx
 *.p12
+*.keystore
+*.hwseal
+*.tpm2
+*.dpapi
+*.salt
+contracts/solana_htlc/deployed_address*.txt
 solana_*.json
+*wallet*.json
 *id.json
 
 # Python cache
@@ -51,4 +65,11 @@ __pycache__/
 Thumbs.db
 *.swp
 *~
+
+# Audit reports
+*audit*.md
+*report*.md
+audit_state*
+*audit_repro*
+contracts/solana_htlc/tests/
 

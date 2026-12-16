@@ -1,0 +1,275 @@
+  <div class="modal-backdrop" id="base-vault-modal" onclick="if(event.target===this)closeBaseModal()">
+    <div class="modal-card">
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" id="btab-btn-deposit" onclick="switchBaseTab('deposit')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <path d="M17 7L7 17M7 7v10h10" />
+          </svg>
+          Deposit
+        </button>
+        <button class="modal-tab-btn" id="btab-btn-withdraw" onclick="switchBaseTab('withdraw')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <path d="M7 17L17 7M7 7h10v10" />
+          </svg>
+          Withdraw
+        </button>
+        <button class="modal-tab-btn" id="btab-btn-explorer" onclick="switchBaseTab('explorer')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          Base Explorer
+        </button>
+        <button class="modal-tab-btn" id="btab-btn-export" onclick="switchBaseTab('export')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -1px;">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          Export Keys
+        </button>
+        <button type="button" class="modal-tab-close-btn" id="base-modal-close-btn" onclick="closeBaseModal()" title="Close (Esc)" aria-label="Close Base Vault modal">&times;</button>
+      </div>
+
+      <!-- Tab: Deposit -->
+      <div class="modal-tab-pane active" id="btab-pane-deposit">
+        <div class="vault-pane-inner">
+          <div class="mecha-qr-frame">
+            <div id="base-vault-qrcode" class="mecha-qr-canvas"></div>
+          </div>
+
+          <div style="width: 100%;">
+            <div class="mecha-field-label">Your Base Address (<span id="base-deposit-net-label">EVM</span>)</div>
+            <div class="mecha-addr-track">
+              <span class="mecha-addr-code" id="modal-base-address">Loading...</span>
+              <button class="mecha-copy-btn" onclick="copyBaseAddress()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="mecha-info-slot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>Send <strong id="base-deposit-usdc-label">Base USDC</strong> (to trade) and a tiny amount of <strong id="base-deposit-eth-label">ETH</strong> (e.g. 0.002 ETH for gas). Deposits are automatically detected and credited into your vault.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Withdraw -->
+      <div class="modal-tab-pane" id="btab-pane-withdraw">
+        <div class="vault-pane-inner">
+          <div style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+            <!-- Asset Selection (USDC vs ETH) -->
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="quick-pct-btn highlight" id="btn-base-asset-usdc" onclick="setBaseWithdrawAsset('USDC')" style="flex: 1; padding: 8px 12px; font-weight: 700;">
+                USDC (<span id="modal-base-usdc-avail">0.00</span>)
+              </button>
+              <button type="button" class="quick-pct-btn" id="btn-base-asset-eth" onclick="setBaseWithdrawAsset('ETH')" style="flex: 1; padding: 8px 12px; font-weight: 700;">
+                ETH (<span id="modal-base-eth-avail">0.000000</span>)
+              </button>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <label class="mecha-field-label" for="base-withdraw-dest" style="margin-bottom: 0;">Destination Base Address (EVM)</label>
+                <div class="addr-header-actions">
+                  <button type="button" class="addr-action-btn addr-action-btn-base" onclick="pasteAddress('base-withdraw-dest')" title="Paste Base address from clipboard">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                      <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                    </svg>
+                    <span>Paste</span>
+                  </button>
+                  <button type="button" class="addr-action-btn addr-action-btn-base" onclick="openQrScanner('base-withdraw-dest', 'Base (EVM)')" title="Scan QR Code with Camera">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+                      <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                      <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+                      <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                      <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+                    </svg>
+                    <span>Scan QR</span>
+                  </button>
+                </div>
+              </div>
+              <input type="text" id="base-withdraw-dest" placeholder="0x . . ." oninput="validateBaseWithdrawInput()">
+              <div id="base-dest-hint" style="font-size: 0.74rem; color: #94a3b8; margin-top: 3px;">Must start with '0x' (42 characters EVM)</div>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
+                <label class="mecha-field-label" for="base-withdraw-amount" style="margin-bottom: 0;">Amount (<span id="base-withdraw-asset-label">USDC</span>)</label>
+                <div style="display: flex; align-items: baseline; gap: 6px;">
+                  <span style="font-size: 0.76rem; color: #38bdf8; cursor: pointer;" onclick="setBaseWithdrawMax()">Available: <strong id="base-modal-avail-bal">0.00 USDC</strong> (Max)</span>
+                </div>
+              </div>
+              <div class="input-wrapper">
+                <input type="number" step="any" id="base-withdraw-amount" class="custom-input" placeholder="0.00" oninput="validateBaseWithdrawInput()">
+                <span class="input-adornment" id="base-withdraw-adornment">USDC</span>
+              </div>
+              <div class="quick-pct-row">
+                <button type="button" class="quick-pct-btn" onclick="setBaseWithdrawPercent(0.25)">25%</button>
+                <button type="button" class="quick-pct-btn" onclick="setBaseWithdrawPercent(0.50)">50%</button>
+                <button type="button" class="quick-pct-btn" onclick="setBaseWithdrawPercent(0.75)">75%</button>
+                <button type="button" class="quick-pct-btn highlight" onclick="setBaseWithdrawMax()">MAX</button>
+              </div>
+            </div>
+
+            <div class="modal-breakdown-box" style="margin-bottom: 0;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="color: #94a3b8; font-size: 0.82rem; font-weight: 500; white-space: nowrap;">Network Gas (L2):</span>
+                  <span id="base-withdraw-gas-fee" style="font-family: var(--font-mono); font-weight: 700; color: #38bdf8; font-size: 0.82rem; text-align: right;">Calculating...</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="color: #ffffff; font-size: 0.82rem; font-weight: 700; white-space: nowrap;">Broadcast Source:</span>
+                  <span style="font-family: var(--font-mono); font-weight: 700; color: #cbd5e1; font-size: 0.82rem; text-align: right;">Local Vault Signer</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="base-pending-recovery-box" style="display: none; width: 100%; background: rgba(255, 184, 0, 0.08); border: 1px solid rgba(255, 184, 0, 0.35); border-radius: 8px; padding: 10px 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div style="font-size: 0.78rem; color: #fbbf24;">
+                Pending BaseHTLC Withdrawal: <strong id="base-pending-usdc-amt" style="font-family: var(--font-mono);">0.00 USDC</strong>
+              </div>
+              <button type="button" class="mecha-mini-btn" id="btn-base-recover-pending" onclick="submitBasePendingWithdraw()" style="cursor: pointer; border-color: rgba(255, 184, 0, 0.5); color: #fbbf24;">
+                Withdraw Pending USDC
+              </button>
+            </div>
+          </div>
+
+          <div style="padding: 4px 2px 2px 2px; width: 100%;">
+            <button class="modal-submit-btn" id="btn-base-do-withdraw" onclick="submitBaseWithdraw()">
+              Broadcast Base Withdrawal
+            </button>
+            <div id="base-withdraw-status" style="margin-top: 8px; font-size: 0.78rem; padding: 8px 12px; border-radius: 8px; display: none; line-height: 1.35; word-break: break-all;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Explorer / Verified Contracts -->
+      <div class="modal-tab-pane" id="btab-pane-explorer">
+        <div class="vault-pane-inner">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; width: 100%;">
+            <div style="font-size: 0.82rem; font-weight: 600; color: #94a3b8;">
+              Network: <strong id="base-network-info" style="color: #38bdf8; font-family: var(--font-mono); font-weight: 700;">Base (8453)</strong>
+            </div>
+            <div style="font-size: 0.78rem; color: #34d399; font-weight: 700;">● Online</div>
+          </div>
+
+          <div class="mecha-export-group" style="width: 100%;">
+            <div class="mecha-export-header">
+              <span class="mecha-export-label">Your Base Address</span>
+              <a id="link-basescan-addr" href="https://basescan.org/" target="_blank" rel="noopener noreferrer" class="mecha-mini-btn" style="text-decoration: none;" onclick="openExternalUrl(this.href); return false;"><span id="base-explorer-link-label">Base Explorer ↗</span></a>
+            </div>
+            <div class="mecha-export-track">
+              <span class="mecha-export-text" id="explorer-base-address" style="color: #38bdf8; font-weight: 700;">Loading...</span>
+            </div>
+          </div>
+
+          <div class="mecha-export-group" style="width: 100%;">
+            <div class="mecha-export-header">
+              <span class="mecha-export-label">BaseHTLC Smart Contract</span>
+              <a id="link-basescan-htlc" href="https://basescan.org/" target="_blank" rel="noopener noreferrer" class="mecha-mini-btn" style="text-decoration: none;" onclick="openExternalUrl(this.href); return false;">View Contract ↗</a>
+            </div>
+            <div class="mecha-export-track">
+              <span class="mecha-export-text" id="explorer-htlc-address" style="color: #cbd5e1;">Loading...</span>
+            </div>
+          </div>
+
+          <div class="mecha-export-group" style="width: 100%;">
+            <div class="mecha-export-header">
+              <span class="mecha-export-label" id="explorer-usdc-label">Official USDC (Circle)</span>
+              <a id="link-basescan-usdc" href="#" target="_blank" rel="noopener noreferrer" class="mecha-mini-btn" style="text-decoration: none;" onclick="openExternalUrl(this.href); return false;">View Token ↗</a>
+            </div>
+            <div class="mecha-export-track">
+              <span class="mecha-export-text" id="explorer-usdc-address" style="color: #cbd5e1;">Loading...</span>
+            </div>
+          </div>
+
+          <div class="mecha-info-slot" style="margin-top: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>All HTLC locks, secrets, claims and timeout refunds on <span id="base-footer-net-name">Base</span> are verifiable in real-time on Base Explorer.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Export Keys -->
+      <div class="modal-tab-pane" id="btab-pane-export">
+        <div class="vault-pane-inner" style="padding-top: 4px;">
+          <div class="mecha-security-banner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <div class="mecha-sec-body">
+              <strong>SECURITY NOTICE:</strong> Never share your Base private key with anyone. It gives full access to your Base USDC and ETH.
+            </div>
+          </div>
+
+          <div id="base-export-loading-box" style="text-align: center; padding: 24px; color: var(--text-dim); display: none;">
+            <div style="font-size: 1.05rem; margin-bottom: 8px; color: #38bdf8;">Loading credentials...</div>
+            <div style="font-size: 0.78rem;">Authenticated using current session token.</div>
+          </div>
+
+          <div id="base-export-error-box" style="display: none; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; padding: 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 12px;"></div>
+
+          <div id="base-export-content-container" style="width: 100%;">
+            <!-- 1. Public Address -->
+            <div class="mecha-export-group">
+              <div class="mecha-export-header">
+                <span class="mecha-export-label">Base EVM Address (EIP-55)</span>
+                <button class="mecha-mini-btn" onclick="copyBaseExportField('address', '✓ Base Address copied!')">Copy</button>
+              </div>
+              <div class="mecha-export-track">
+                <span class="mecha-export-text" id="base-export-addr-val" style="color: #38bdf8; font-weight: 700;">Loading...</span>
+              </div>
+            </div>
+
+            <!-- 2. Base Private Key (Hex) -->
+            <div class="mecha-export-group">
+              <div class="mecha-export-header">
+                <span class="mecha-export-label">Base Private Key (EVM Hex)</span>
+                <div style="display: flex; gap: 6px;">
+                  <button class="mecha-mini-btn" id="btn-toggle-base-priv-modal" onclick="toggleBaseExportReveal('priv')">Show</button>
+                  <button class="mecha-mini-btn" onclick="copyBaseExportField('priv', '✓ Base Private Key copied!')">Copy</button>
+                </div>
+              </div>
+              <div class="mecha-export-track">
+                <span class="mecha-export-text export-blur" id="base-export-priv-val">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</span>
+              </div>
+            </div>
+
+            <!-- 3. Unified Master BIP-39 Seed Phrase -->
+            <div class="mecha-export-group">
+              <div class="mecha-export-header">
+                <span class="mecha-export-label">Master BIP-39 Seed Phrase (12 / 24 Words)</span>
+                <div style="display: flex; gap: 6px;">
+                  <button class="mecha-mini-btn" id="btn-toggle-base-mnemonic" onclick="toggleBaseExportReveal('mnemonic')">Show Words</button>
+                  <button class="mecha-mini-btn" onclick="copyBaseExportField('mnemonic', '✓ Master Seed Phrase copied!')">Copy Phrase</button>
+                </div>
+              </div>
+              <div class="mecha-export-track multi-line base-mnemonic-track">
+                <span class="mecha-export-text multi-line export-blur" id="base-export-mnemonic-val">•••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• •••• ••••</span>
+              </div>
+            </div>
+
+            <div class="mecha-info-slot" style="margin-top: 14px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span>All keys and seed phrases are stored locally in your encrypted <code>vault.dat</code>. You can also import your Base private key into external EVM wallets to manage funds.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solana Vault Manager Modal (Independent, 1:1 Mirror of TRU & Base Vault Modals) -->

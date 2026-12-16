@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import "./IBaseHTLC.sol";
+
 /**
  * @title BaseHTLC
  * @notice Production-grade non-custodial Hash Time Locked Contract (HTLC) strictly for
@@ -13,15 +15,12 @@ pragma solidity ^0.8.20;
  *      and preimage length bounds.
  */
 
-interface IERC20 {
-    function transfer(address to, uint256 amount) external returns (bool);
-    function transferFrom(address from, address to, uint256 amount) external returns (bool);
-    function balanceOf(address account) external view returns (uint256);
-}
-
-contract BaseHTLC {
+contract BaseHTLC is IBaseHTLC {
     /// @notice Canonical Circle USDC address on the deployed EVM chain
     address public immutable USDC;
+
+    /// @notice RIPEMD160(SHA256(bytes32(0))) — rejected to prevent trivial zero-secret swaps
+    bytes20 internal constant HASH160_OF_ZERO_SECRET = hex"b8bcb07f6344b42ab04250c86a6e8b75d3fdbbc6";
 
     /**
      * @notice Initializes the HTLC contract with designated Circle USDC address.
@@ -33,17 +32,6 @@ contract BaseHTLC {
         } else {
             USDC = _usdc;
         }
-    }
-
-    struct SwapOrder {
-        address sender;             // Party who locked the funds (funder) [20 bytes] \
-        uint64 timelock;            // Unix timestamp expiration [8 bytes]             | -> Slot 0 (30 bytes)
-        bool claimed;               // Set to true once claimed [1 byte]               |
-        bool refunded;              // Set to true once refunded [1 byte]              /
-        address beneficiary;        // Party entitled to claim funds [20 bytes]        \ -> Slot 1 (32 bytes packed)
-        uint96 amount;              // Amount locked in USDC atoms (6 decimals) [12B]  /
-        bytes20 hash160Digest;      // 20-byte ripemd160(sha256(secret)) matching TRU-SWAP-V1 -> Slot 2
-        bytes32 secret;             // Revealed preimage once claimed (0 until claimed) -> Slot 3
     }
 
     // Storage mapping from unique swapId to packed SwapOrder
@@ -61,39 +49,6 @@ contract BaseHTLC {
         _;
         _status = 1;
     }
-
-    // Events for off-chain coordinators, indexers, and UI listeners
-    event SwapCreated(
-        bytes32 indexed swapId,
-        address indexed sender,
-        address indexed beneficiary,
-        address token,
-        uint256 amount,
-        bytes20 hash160Digest,
-        uint256 timelock
-    );
-
-    event SwapClaimed(
-        bytes32 indexed swapId,
-        bytes secret,
-        address indexed claimer
-    );
-
-    event SwapRefunded(
-        bytes32 indexed swapId,
-        address indexed refunder
-    );
-
-    event WithdrawalPending(
-        bytes32 indexed swapId,
-        address indexed recipient,
-        uint256 amount
-    );
-
-    event WithdrawalClaimed(
-        address indexed recipient,
-        uint256 amount
-    );
 
     /**
      * @notice Locks Circle USDC in HTLC for a designated beneficiary.
@@ -119,6 +74,7 @@ contract BaseHTLC {
         require(beneficiary != msg.sender, "HTLC: self-swap not allowed");
         require(amount > 0 && amount <= type(uint96).max, "HTLC: invalid amount");
         require(hash160Digest != bytes20(0), "HTLC: zero hashlock");
+        require(hash160Digest != HASH160_OF_ZERO_SECRET, "HTLC: zero secret hashlock");
         require(timelock >= block.timestamp + 15 minutes, "HTLC: timelock too short (min 15m)");
         require(timelock <= block.timestamp + 7 days, "HTLC: timelock too far (max 7d)");
 
@@ -137,8 +93,6 @@ contract BaseHTLC {
 
         require(_swaps[swapId].sender == address(0), "HTLC: swap already exists");
 
-        _safeTransferFrom(USDC, msg.sender, address(this), amount);
-
         _swaps[swapId] = SwapOrder({
             sender: msg.sender,
             timelock: uint64(timelock),
@@ -149,6 +103,11 @@ contract BaseHTLC {
             hash160Digest: hash160Digest,
             secret: bytes32(0)
         });
+
+        uint256 balanceBefore = IERC20(USDC).balanceOf(address(this));
+        _safeTransferFrom(USDC, msg.sender, address(this), amount);
+        uint256 balanceAfter = IERC20(USDC).balanceOf(address(this));
+        require(balanceAfter >= balanceBefore && balanceAfter - balanceBefore == amount, "HTLC: fee-on-transfer not supported");
 
         emit SwapCreated(swapId, msg.sender, beneficiary, USDC, amount, hash160Digest, timelock);
     }
@@ -168,6 +127,7 @@ contract BaseHTLC {
         require(!swap.refunded, "HTLC: already refunded");
         require(block.timestamp < swap.timelock, "HTLC: timelock expired");
         require(secret.length == 32, "HTLC: secret must be 32 bytes");
+        require(bytes32(secret[:32]) != bytes32(0), "HTLC: zero secret");
 
         // Compute RIPEMD160(SHA256(secret)) matching TRU-SWAP-V1
         bytes20 computed = ripemd160(abi.encodePacked(sha256(secret)));
@@ -222,11 +182,14 @@ contract BaseHTLC {
 
     /**
      * @notice Safely transfers USDC to a recipient with fallback to pull-withdrawal.
-     * @dev Limits forwarded gas to 150,000 to prevent gas griefing and out-of-gas reverts.
-     *      If recipient is blacklisted by Circle USDC, funds fall back to pendingWithdrawals.
+     * @dev Forwards available gas minus safety reserve to avoid arbitrary gas clipping.
      */
     function _sendUSDC(bytes32 swapId, address recipient, uint256 amount) internal {
-        (bool success, bytes memory data) = USDC.call{gas: 150000}(
+        require(USDC.code.length > 0, "HTLC: invalid token contract");
+        require(gasleft() >= 150000, "HTLC: insufficient gas for transfer");
+        // Reserve 45,000 gas so cold SSTORE into pendingWithdrawals + event emission always succeed
+        uint256 gasToForward = gasleft() - 45000;
+        (bool success, bytes memory data) = USDC.call{gas: gasToForward}(
             abi.encodeWithSelector(IERC20.transfer.selector, recipient, amount)
         );
         if (success && (data.length == 0 || (data.length >= 32 && abi.decode(data, (bool))))) {
@@ -238,33 +201,21 @@ contract BaseHTLC {
 
     /**
      * @notice Allows pulling USDC if a direct push transfer previously failed.
+     *         Withdraws strictly to msg.sender to preserve compliance and prevent blacklist bypass.
      */
     function withdrawPending() external nonReentrant {
-        _withdrawPendingTo(msg.sender);
-    }
-
-    /**
-     * @notice Allows pulling USDC to a custom destination address if direct transfer failed.
-     * @param to Recipient address for the USDC.
-     */
-    function withdrawPendingTo(address to) external nonReentrant {
-        _withdrawPendingTo(to);
-    }
-
-    function _withdrawPendingTo(address to) internal {
-        require(to != address(0), "HTLC: zero address");
-        require(to != address(this), "HTLC: cannot withdraw to contract");
         uint256 amount = pendingWithdrawals[msg.sender];
         require(amount > 0, "HTLC: no pending balance");
         pendingWithdrawals[msg.sender] = 0;
-        _safeTransfer(USDC, to, amount);
-        emit WithdrawalClaimed(to, amount);
+        _safeTransfer(USDC, msg.sender, amount);
+        emit WithdrawalClaimed(msg.sender, amount);
     }
 
     /**
      * @dev Low-level safe transfer helper compatible with tokens returning bool or void.
      */
     function _safeTransfer(address token, address to, uint256 amount) internal {
+        require(token.code.length > 0, "HTLC: invalid token contract");
         (bool success, bytes memory data) = token.call(
             abi.encodeWithSelector(IERC20.transfer.selector, to, amount)
         );
@@ -275,6 +226,7 @@ contract BaseHTLC {
      * @dev Low-level safe transferFrom helper compatible with tokens returning bool or void.
      */
     function _safeTransferFrom(address token, address from, address to, uint256 amount) internal {
+        require(token.code.length > 0, "HTLC: invalid token contract");
         (bool success, bytes memory data) = token.call(
             abi.encodeWithSelector(IERC20.transferFrom.selector, from, to, amount)
         );

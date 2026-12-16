@@ -4,8 +4,10 @@ set -e
 # Change directory to project root
 cd "$(dirname "$0")"
 
-if [ -f "./target/release/truswap" ]; then
-    exec ./target/release/truswap
+if [ -x "./truswap" ]; then
+    exec ./truswap "$@"
+elif [ -x "./target/release/truswap" ]; then
+    exec ./target/release/truswap "$@"
 else
-    exec cargo run --release
+    exec cargo run --release -- "$@"
 fi

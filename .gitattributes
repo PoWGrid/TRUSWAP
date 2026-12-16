@@ -1,5 +1,12 @@
 # Auto-detect text files and normalize line endings
 * text=auto
+*.sh text eol=lf
+*.bat text eol=crlf
+*.py text eol=lf
+*.sol text eol=lf
+*.png binary
+*.ico binary
+*.dex binary
 
 # GitHub Linguist Overrides
 # Exclude embedded web UI assets from language statistics

@@ -1,124 +1,33 @@
-# Chapter 9: Native Mobile Engine & NDK Camera Scanner
+# 9. NDK Camera & Hardware
 
-This chapter explains how TRUSWAP interacts directly with mobile device hardware on Android, focusing on the native camera QR scanner and performance optimizations.
+Android builds attempt WebView `navigator.mediaDevices.getUserMedia` first (granted via `TruChromeClient.onPermissionRequest` using `BarcodeDetector` / `jsQR`) and fall back automatically to a native Rust Camera2 NDK scanner (`src/ndk_camera/` using `camera2ndk` and `mediandk`) whenever WebRTC camera capture is unavailable.
 
----
+## Camera Capture Pipeline (`src/ndk_camera/loop_runner.rs`)
 
-## 1. Mobile Hardware Fundamentals (For Beginners)
+1. **Permission & Threading:** Calls `ensure_camera_permission()` (dispatching `TruChromeClient.requestCameraPermission` on the Android UI thread), spawns a dedicated `tru-camera-scan` thread, opens the physical sensor via `ACameraManager_openCamera` (with up to 25 retry attempts at `250 ms` intervals if the camera HAL is busy), and maintains 100% optical FOV (`set_zoom` intentionally disables digital zoom).
+2. **Resolution Selection & ImageReader:** Ranks supported YUV outputs preferring `1920x1080`, then `1280x720`, then intermediate resolutions with `1280x720 <= (w * h) <= 1920x1080`, falling back to `candidate_sizes.first().copied().unwrap_or((1280, 720))` without mutating reported dimensions (`AIMAGE_FORMAT_YUV_420_888`, buffer count `3`).
+3. **Dual Frame Processing (`frames.rs`):** **Portrait Y-Plane Rotation (`rotate_y_plane_to_portrait`)** extracts raw luma (`Y`) samples into portrait orientation and pushes frames into a bounded `sync_channel(1)` queue feeding `tru-qr-worker`; **Live UI Preview (`convert_yuv_to_preview_rgb` & `encode_preview_jpeg`)** downsamples YUV420 2x to RGB and encodes JPEG at quality `72` (`data:image/jpeg;base64,...`) pushed to the WebView preview frame callback.
 
-### Why QR Scanning Matters
-Cryptocurrency addresses (like `0x526A...` on Base or `TFtW...` on TRU) are long strings of letters and numbers. Typing them manually on a smartphone touchscreen is slow and mistakes can result in permanently lost funds. Scanning a QR code provides instant, error-free address entry.
+## Multi-Pass `rqrr` QR Decoder (`src/ndk_camera/qr_worker.rs`)
 
-### Why TRUSWAP's Camera Engine is Different
-Most cryptocurrency mobile apps rely on large third-party libraries (such as Google Play Services ML Kit or Java ZXing). These libraries add tens of megabytes of overhead, often introduce tracking telemetry, and can cause noticeable camera startup lag.
+Each queued portrait luma frame runs through four deterministic decode passes until a non-empty QR payload matches:
 
-TRUSWAP takes a native approach:
-- **Direct System Access**: Uses Android's Native Development Kit (NDK) to talk directly to the camera hardware in native Rust.
-- **Fast Detection**: Analyzes raw camera sensor frames in memory, detecting addresses in under 5 milliseconds.
-- **Battery Friendly**: The moment a QR code is recognized, the camera sensor is powered down immediately.
+| Pass | Input Transform | Target Scenario |
+| --- | --- | --- |
+| **1** | Center `720x720` 1:1 native pixel crop | Small/dense printed QR codes & `truq1:` addresses |
+| **2** | Center `720x720` inverted luma (`255 - Y`) | Dark-mode OLED displays showing light-on-dark QR codes |
+| **3** | `2x` subsampled full frame | Large / close-range QR codes (`15-30 cm`) |
+| **4** | `2x` subsampled inverted full frame | Close-range dark-mode displays |
 
----
+## Android System & Window Integration (`src/android/`)
 
-## 2. Hardware Architecture & Data Flow
-
-<div class="cyber-diagram-box">
-  <div class="diagram-title-bar">
-    <span class="diagram-tag">NDK PIPELINE</span>
-    <span class="diagram-heading">Android Hardware Camera & Native QR Flow</span>
-  </div>
-
-  <div class="flow-steps">
-    <div class="flow-step">
-      <div class="flow-step-num">1</div>
-      <div class="flow-step-content">
-        <div class="flow-step-title">Android Hardware Camera Sensor</div>
-        <div class="flow-step-desc">Physical back-facing camera opened directly via NDK Camera2 API with continuous auto-focus enabled</div>
-      </div>
-    </div>
-
-    <div class="flow-connector">▼ Raw YUV_420_888 Frame Stream</div>
-
-    <div class="flow-step">
-      <div class="flow-step-num">2</div>
-      <div class="flow-step-content">
-        <div class="flow-step-title">AImageReader (Native C / NDK)</div>
-        <div class="flow-step-desc">Captures 640 x 480 @ 30 FPS with zero-copy direct access to Plane 0 (Y / Luminance grayscale buffer)</div>
-      </div>
-    </div>
-
-    <div class="diagram-grid-2" style="margin: 8px 0;">
-      <div class="diagram-node node-tru">
-        <div class="node-badge">⚡ RUST QR DECODER (RQRR)</div>
-        <div class="node-title">Full 30 FPS Processing</div>
-        <div class="node-desc">0° and 90° portrait scans on raw Y buffer. Fires address match immediately upon detection.</div>
-      </div>
-
-      <div class="diagram-node node-base">
-        <div class="node-badge">🖼️ JPEG ENCODER (NATIVE)</div>
-        <div class="node-title">3-5 FPS Preview Throttling</div>
-        <div class="node-desc">Compresses preview frames to base64 data URIs for smooth, battery-efficient viewfinder rendering.</div>
-      </div>
-    </div>
-
-    <div class="flow-connector">▼ Local WebSocket Broadcast (ws://127.0.0.1:port)</div>
-
-    <div class="flow-step node-app">
-      <div class="flow-step-num">3</div>
-      <div class="flow-step-content">
-        <div class="flow-step-title">WebView Frontend (HTML5 UI)</div>
-        <div class="flow-step-desc">Displays live preview; on match event: plays audio tone, vibrates device, closes modal, and auto-fills address.</div>
-      </div>
-    </div>
-  </div>
-</div>
-
----
-
-## 3. NDK Camera2 Technical Implementation (`src/ndk_camera.rs`)
-
-The camera scanner runs in an isolated OS background thread using Android's native C headers:
-- `<camera/NdkCameraManager.h>`
-- `<camera/NdkCameraDevice.h>`
-- `<camera/NdkCaptureRequest.h>`
-- `<media/NdkImageReader.h>`
-- `<media/NdkImage.h>`
-
-### Technical Design:
-
-1. **Zero-Copy Luminance Extraction**:
-   QR code decoding requires only brightness (luminance) data, not color. TRUSWAP extracts Plane 0 (the Y plane) directly from `AImage_getPlaneData`, avoiding the CPU overhead of converting YUV to RGB color spaces.
-2. **Sensor Rotation Handling**:
-   Mobile camera sensors are mounted in landscape orientation (a 90° clockwise offset relative to normal portrait phone use). The pure-Rust `rqrr` engine scans both standard and 90°-rotated coordinate spaces:
-   ```rust
-   // Rotate 90 degrees clockwise to decode portrait-oriented QR codes
-   let mut prep_rot = rqrr::PreparedImage::prepare_from_greyscale(h, w, |rx, ry| {
-       luma[(w - 1 - ry) * w + rx]
-   });
-   ```
-3. **Continuous Auto-Focus**:
-   The capture request configures `ACAMERA_CONTROL_AF_MODE_CONTINUOUS_PICTURE` so QR codes at varying distances resolve clearly without requiring manual tap-to-focus.
-4. **Immediate Sensor Release**:
-   As soon as a valid address is parsed:
-   - `ACaptureSession_stopRepeating` is called immediately.
-   - `ACameraDevice_close` releases the camera hardware back to the operating system.
-   - The address string is populated into the active input field.
-
----
-
-## 4. How the Camera Scanner Works in the User Interface
-
-The NDK camera engine is connected directly to the user interface:
-
-1. **Address Input Camera Buttons**:
-   - Next to destination address fields (such as in the **TRU Withdraw Modal**), a camera icon button allows one-tap scanning.
-   - Tapping the icon calls `openQrScanner()`, which awakens the native camera pipeline.
-
-2. **The Scanner Viewfinder Overlay (`#qr-scanner-modal`)**:
-   - A modal dialog appears showing the live camera feed with an alignment guide.
-   - **Flip Camera Button (`📷`)**: Switches between rear and front camera sensors.
-   - **Flashlight / Torch Toggle (`💡`)**: Turns on the phone's LED flashlight to scan QR codes in low-light environments.
-   - **Close Button (`✕`)**: Closes the overlay and releases the camera hardware.
-
-3. **Instant Recognition & Audio Feedback**:
-   - The moment a valid TRU (`T...`) or Base (`0x...`) address is recognized, TRUSWAP plays a short acoustic confirmation chime.
-   - The decoded address is automatically entered into the destination input field, the camera powers off, and the scanner modal closes smoothly without requiring additional taps.
+| Module | Capability |
+| --- | --- |
+| `webview.rs` | Loads `TruChromeClient` via APK `ClassLoader` first (with `InMemoryDexClassLoader` fallback from `tru_chrome_client.dex`), attaches `TruChromeClient`, toggles QR scan state (`setQrScanActive`), and implements `apply_secure_flag_ui`. |
+| `window.rs` | Exposes public `set_secure_flag(enable)` to control `FLAG_SECURE` (`0x00002000`) on Activity and Dialog windows. |
+| `keystore.rs` | Invokes synchronized `sealKeyWithAndroidKeyStore` / `unsealKeyWithAndroidKeyStore` JNI methods inside Android Keystore. |
+| `clipboard.rs` | Reads/writes clipboard text on the Android UI thread via `TruChromeClient.getClipboardText` / `setClipboardText` (marking Android 13+ secrets with `IS_SENSITIVE`) and implements `open_browser_url` via `ACTION_VIEW`. |
+| `power.rs` | Manages Android wake/power behavior during active swap execution (guarding battery exemption prompt once per process) and dispatches camera permission requests on the UI thread. |
+| `lifecycle.rs` | Configures native window flags, resolves `internalDataPath`, maintains the `OnceLock<AndroidNodeHandle>` singleton daemon, and launches the WebView. |
+| `splash.rs` | Renders the inline boot progress splash HTML shown while local engines initialize. |
+| `context.rs` | Holds process-global JNI context (`GLOBAL_CONTEXT`, `GLOBAL_WAKELOCK`, `GLOBAL_DIALOG_WINDOW`, `GLOBAL_DIALOG_WEBVIEW`), handles WebView detachment/cleanup, and exposes `android_log`. |

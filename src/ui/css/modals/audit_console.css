@@ -1,0 +1,242 @@
+/* Body */
+.audit-modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Timeline Pipeline */
+.audit-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #141c25;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.audit-timeline-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.audit-step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(18, 25, 34, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.audit-step-row.completed {
+  background: rgba(18, 26, 33, 0.55);
+  border: 1px solid rgba(16, 185, 129, 0.18);
+}
+
+.audit-step-row.active {
+  background: linear-gradient(90deg, rgba(217, 119, 6, 0.22) 0%, rgba(180, 83, 9, 0.08) 100%);
+  border: 1px solid #d97706;
+  box-shadow: 0 0 16px rgba(217, 119, 6, 0.25), inset 0 0 10px rgba(217, 119, 6, 0.06);
+}
+
+.audit-step-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #64748b;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.audit-step-row.completed .audit-step-badge {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  color: #34d399;
+}
+
+.audit-step-row.active .audit-step-badge {
+  background: rgba(217, 119, 6, 0.25);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+}
+
+.audit-step-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.audit-step-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audit-step-row:not(.completed):not(.active) .audit-step-name {
+  color: #cbd5e1;
+}
+
+.audit-step-desc {
+  font-size: 0.73rem;
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  margin-top: 3px;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.audit-step-row.active .audit-step-desc {
+  color: #e2e8f0;
+}
+
+/* Console Log Box */
+.audit-console-wrap {
+  display: flex;
+  flex-direction: column;
+  background: #141c25;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px 14px 14px 14px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.audit-console-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 10px 2px;
+  background: transparent;
+  border: none;
+}
+
+.audit-console-heading {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #00c8e0;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audit-console-heading .tracker-automation-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  display: inline-block;
+}
+
+.audit-console-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audit-tool-btn {
+  background: #1c2530;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.audit-tool-btn:hover {
+  background: #25313f;
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+/* Glowing Neon Cyan Terminal */
+.audit-console {
+  background: #02060b;
+  border: 1px solid #00c8e0;
+  box-shadow: 0 0 14px rgba(0, 200, 224, 0.28), inset 0 0 16px rgba(0, 0, 0, 0.95);
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-height: 175px;
+  max-height: 230px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: #94a3b8;
+  scrollbar-width: thin;
+  scrollbar-color: #00c8e0 #02060b;
+  box-sizing: border-box;
+}
+
+.audit-console::-webkit-scrollbar,
+#audit-modal-console::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.audit-console::-webkit-scrollbar-track,
+#audit-modal-console::-webkit-scrollbar-track {
+  background: #02060b;
+  border-radius: 4px;
+}
+
+.audit-console::-webkit-scrollbar-thumb,
+#audit-modal-console::-webkit-scrollbar-thumb {
+  background: #00c8e0;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(0, 200, 224, 0.8);
+}
+
+.audit-console::-webkit-scrollbar-thumb:hover,
+#audit-modal-console::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+.audit-log-line {
+  margin: 0;
+  padding: 1.5px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.audit-log-line.log-success {
+  color: #34d399;
+}
+
+.audit-log-line.log-warn {
+  color: #fbbf24;
+}
+
+.audit-log-line.log-info {
+  color: #93c5fd;
+}
+
+.audit-log-line.log-error {
+  color: #f87171;
+}

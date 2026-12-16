@@ -1,0 +1,244 @@
+
+.ob-capsule-p2p {
+  background: rgba(0, 240, 255, 0.08);
+  border: 1.2px solid #00f0ff;
+  color: #e0faff;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.ob-capsule-htlc {
+  background: rgba(0, 230, 118, 0.08);
+  border: 1.2px solid #00e676;
+  color: #a7f3d0;
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.ob-capsule-vault {
+  background: rgba(255, 184, 0, 0.08);
+  border: 1.2px solid #ffb800;
+  color: #fef08a;
+  box-shadow: 0 0 8px rgba(255, 184, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.ob-capsule-buy {
+  background: rgba(0, 230, 118, 0.08);
+  border: 1.2px solid #00e676;
+  color: #a7f3d0;
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.ob-capsule-sell {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1.2px solid #f43f5e;
+  color: #fecdd3;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+/* Status Capsules */
+.ob-status-capsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ob-status-capsule.status-awaiting {
+  background: rgba(0, 240, 255, 0.06);
+  border: 1.2px solid rgba(0, 240, 255, 0.5);
+  color: #f1f5f9;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+}
+
+.ob-status-capsule.status-active {
+  background: rgba(0, 230, 118, 0.08);
+  border: 1.2px solid #00e676;
+  color: #00e676;
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.3);
+}
+
+.ob-status-capsule.status-expiring {
+  background: rgba(255, 184, 0, 0.08);
+  border: 1.2px solid #ffb800;
+  color: #ffb800;
+  box-shadow: 0 0 8px rgba(255, 184, 0, 0.3);
+}
+
+.ob-status-capsule.status-expired {
+  background: rgba(148, 163, 184, 0.08);
+  border: 1.2px solid rgba(148, 163, 184, 0.4);
+  color: #94a3b8;
+}
+
+.ob-status-capsule.status-claimed {
+  background: rgba(0, 82, 255, 0.08);
+  border: 1.2px solid #5d93ff;
+  color: #5d93ff;
+  box-shadow: 0 0 8px rgba(0, 82, 255, 0.3);
+}
+
+.ob-status-capsule.status-refunded {
+  background: rgba(223, 112, 255, 0.08);
+  border: 1.2px solid #df70ff;
+  color: #df70ff;
+  box-shadow: 0 0 8px rgba(223, 112, 255, 0.3);
+}
+
+/* Amounts & Monospace Metadata */
+.ob-amount-tru {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #ffb800;
+  font-size: 0.88rem;
+  text-shadow: 0 0 10px rgba(255, 184, 0, 0.35);
+}
+
+.ob-txid-link {
+  font-family: var(--font-mono);
+  color: #00f0ff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
+  user-select: all;
+  cursor: pointer;
+}
+
+.ob-txid-link:hover {
+  color: #ffffff;
+  text-shadow: 0 0 8px #00f0ff;
+}
+
+.ob-net-channel strong {
+  color: #00f0ff;
+  font-weight: 700;
+}
+
+.ob-net-channel span {
+  color: #94a3b8;
+  font-size: 0.74rem;
+}
+
+.ob-meta-cell {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.ob-btn-take {
+  background: rgba(0, 240, 255, 0.08) !important;
+  border: 1.2px solid rgba(0, 240, 255, 0.5) !important;
+  color: #e0faff !important;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.25) !important;
+  padding: 4px 12px !important;
+  font-size: 0.75rem !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.ob-btn-take:hover {
+  background: rgba(0, 240, 255, 0.2) !important;
+  border-color: #00f0ff !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.5) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Fallback badge classes for any legacy elements */
+.badge-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+}
+
+.side-buy {
+  background: rgba(0, 230, 118, 0.12);
+  color: var(--accent-green);
+  border: 1px solid rgba(0, 230, 118, 0.25);
+}
+
+.side-sell {
+  background: rgba(255, 51, 102, 0.12);
+  color: var(--accent-red);
+  border: 1px solid rgba(255, 51, 102, 0.25);
+}
+
+/* --- Buy & Sell Direction Tabs --- */
+.btn-tab-buy {
+  background: rgba(0, 230, 118, 0.08) !important;
+  border: 1.5px solid rgba(0, 230, 118, 0.3) !important;
+  color: #a7f3d0 !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  padding: 10px 18px !important;
+  border-radius: 10px !important;
+  transition: all 0.25s ease !important;
+}
+
+.btn-tab-buy.active,
+.btn-tab-buy:hover {
+  background: rgba(0, 230, 118, 0.2) !important;
+  border-color: #00e676 !important;
+  color: #00e676 !important;
+  box-shadow: 0 0 16px rgba(0, 230, 118, 0.35) !important;
+}
+
+.btn-tab-sell {
+  background: rgba(244, 63, 94, 0.08) !important;
+  border: 1.5px solid rgba(244, 63, 94, 0.3) !important;
+  color: #fecdd3 !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  padding: 10px 18px !important;
+  border-radius: 10px !important;
+  transition: all 0.25s ease !important;
+}
+
+.btn-tab-sell.active,
+.btn-tab-sell:hover {
+  background: rgba(244, 63, 94, 0.2) !important;
+  border-color: #f43f5e !important;
+  color: #f43f5e !important;
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.35) !important;
+}
+
+/* --- Swap Card Action Buttons (Buy / Sell) --- */
+.btn-swap-buy {
+  background: linear-gradient(135deg, #00e676 0%, #00b0ff 100%) !important;
+  color: #051a10 !important;
+  border: none !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 18px rgba(0, 230, 118, 0.4) !important;
+  transition: all 0.2s ease !important;
+}
+
+.btn-swap-buy:hover {
+  background: linear-gradient(135deg, #00ff84 0%, #38bdf8 100%) !important;
+  color: #020d08 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 24px rgba(0, 230, 118, 0.6) !important;
+}
+
+.btn-swap-sell {
+  background: linear-gradient(135deg, #ffb800 0%, #f43f5e 100%) !important;
+  color: #150307 !important;
+  border: none !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 18px rgba(244, 63, 94, 0.4) !important;
+  transition: all 0.2s ease !important;
+}

@@ -1,0 +1,240 @@
+
+.web3-connect-prompt-btn:hover {
+  background: linear-gradient(135deg, rgba(0, 82, 255, 0.5) 0%, rgba(0, 240, 255, 0.3) 100%);
+  border-color: #00f0ff;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+  transform: translateY(-1px);
+}
+
+.vault-contract-link {
+  color: #ffb800;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 184, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+.vault-contract-link:hover {
+  color: #ffd269;
+  text-decoration-color: #ffd269;
+  text-shadow: 0 0 10px rgba(255, 184, 0, 0.6);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vault-tag {
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.vault-tru {
+  background: rgba(255, 184, 0, 0.15);
+  color: var(--tru-gold);
+  border: 1px solid rgba(255, 184, 0, 0.3);
+}
+
+.vault-base {
+  background: rgba(0, 82, 255, 0.15);
+  color: #5d93ff;
+  border: 1px solid rgba(0, 82, 255, 0.3);
+}
+
+.balance-display {
+  margin-bottom: 18px;
+}
+
+.balance-val {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.balance-unit {
+  font-size: 1rem;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.address-box {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  margin-bottom: 16px;
+}
+
+.address-text {
+  color: var(--accent-cyan);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 12px;
+  user-select: all;
+  -webkit-user-select: all;
+  cursor: text;
+}
+
+.btn-action {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-action:hover {
+  background: rgba(0, 240, 255, 0.12);
+  border-color: rgba(0, 240, 255, 0.45);
+  color: #fff;
+}
+
+.btn-action:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ffb800 0%, #ff9500 100%) !important;
+  color: #07090e !important;
+  border: none !important;
+  box-shadow: 0 4px 14px var(--tru-gold-glow);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #ffc72e 0%, #ffa51f 100%) !important;
+  color: #07090e !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(255, 184, 0, 0.55);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  background: linear-gradient(135deg, #e6a600 0%, #e68500 100%) !important;
+}
+
+.btn-base {
+  background: linear-gradient(135deg, #0052ff 0%, #003cc2 100%) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 4px 14px var(--base-blue-glow);
+}
+
+.btn-base:hover {
+  background: linear-gradient(135deg, #1a6aff 0%, #0047e6 100%) !important;
+  color: #fff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(0, 82, 255, 0.55);
+}
+
+.btn-base:active {
+  transform: translateY(0);
+  background: linear-gradient(135deg, #0045d8 0%, #0032a3 100%) !important;
+}
+
+.btn-action:disabled,
+.btn-primary:disabled,
+.btn-base:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+/* --- Dual On-Chain Orderbook Mecha Card --- */
+.orderbook-section {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+
+.orderbook-mecha-card {
+  position: relative;
+  background: 
+    linear-gradient(180deg, #242831 0%, #15181f 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 20px !important;
+  padding: 16px 18px 18px 18px !important;
+  box-shadow: 
+    0 24px 50px -12px rgba(0, 0, 0, 0.85),
+    0 0 50px -10px rgba(0, 240, 255, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
+  overflow: hidden;
+  margin-bottom: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.orderbook-mecha-card::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 10%;
+  right: 10%;
+  height: 60px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.38) 0%, rgba(0, 240, 255, 0.08) 50%, transparent 75%) !important;
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Orderbook Header */
+.orderbook-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.orderbook-header-left {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  align-items: flex-start !important;
+}
+
+.orderbook-header-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}

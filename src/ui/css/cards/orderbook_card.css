@@ -1,0 +1,248 @@
+
+.orderbook-header-title .vault-title-text {
+  font-size: 1.12rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.2px !important;
+}
+
+/* Telemetry 4-LED Pill Cluster */
+.ob-telemetry-leds {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(10, 13, 18, 0.9);
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.ob-led {
+  display: inline-block;
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.85;
+  transition: all 0.3s ease;
+}
+
+.ob-led.led-red {
+  background: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.7);
+}
+
+.ob-led.led-orange {
+  background: #f97316;
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.7);
+}
+
+.ob-led.led-yellow {
+  background: #eab308;
+  box-shadow: 0 0 6px rgba(234, 179, 8, 0.7);
+}
+
+.ob-led.led-green {
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+}
+
+.ob-led.active {
+  opacity: 1;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.ob-icon {
+  font-size: 1.25rem;
+  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+  line-height: 1;
+}
+
+/* Orderbook Recessed Filter Tabs Strip */
+.orderbook-tabs {
+  background: rgba(10, 13, 19, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 10px !important;
+  padding: 3px 5px !important;
+  display: flex !important;
+  gap: 5px !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6) !important;
+  overflow-x: auto !important;
+  white-space: nowrap !important;
+  scrollbar-width: none !important;
+}
+
+.orderbook-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+
+.ob-tab-btn {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #94a3b8 !important;
+  padding: 5px 11px !important;
+  border-radius: 7px !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.ob-tab-text-short {
+  display: none;
+}
+
+.ob-tab-text-full {
+  display: inline;
+}
+
+.ob-tab-btn.no-icon svg,
+.ob-tab-btn.no-icon .tab-dot,
+.tab-btn.no-icon svg,
+.tab-btn.no-icon .tab-dot {
+  display: none !important;
+}
+
+.ob-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.ob-tab-btn.active {
+  background: linear-gradient(180deg, rgba(0, 240, 255, 0.18) 0%, rgba(0, 240, 255, 0.06) 100%) !important;
+  border: 1px solid #00f0ff !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+  font-weight: 700 !important;
+}
+
+/* Cyan Laser Divider */
+.ob-laser-divider {
+  background: linear-gradient(90deg, 
+    rgba(0, 240, 255, 0) 0%, 
+    rgba(0, 240, 255, 0.2) 15%, 
+    #00f0ff 50%, 
+    rgba(0, 240, 255, 0.2) 85%, 
+    rgba(0, 240, 255, 0) 100%) !important;
+  box-shadow: 0 0 12px 1.5px rgba(0, 240, 255, 0.7) !important;
+  margin: 8px 0 14px 0 !important;
+}
+
+/* Cockpit Inner Table Frame */
+.orderbook-frame {
+  position: relative !important;
+  background: linear-gradient(180deg, #161a24 0%, #0d1017 100%) !important;
+  border: 1.5px solid rgba(0, 240, 255, 0.35) !important;
+  border-radius: 12px !important;
+  box-shadow: 
+    inset 0 2px 8px rgba(0, 0, 0, 0.65), 
+    0 8px 24px -6px rgba(0, 0, 0, 0.7),
+    0 0 20px rgba(0, 240, 255, 0.12) !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 340px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Custom Cockpit Scrollbar */
+.orderbook-frame::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.orderbook-frame::-webkit-scrollbar-track {
+  background: rgba(10, 13, 19, 0.8);
+  border-radius: 4px;
+}
+
+.orderbook-frame::-webkit-scrollbar-thumb {
+  background: rgba(0, 240, 255, 0.35);
+  border-radius: 4px;
+}
+
+.orderbook-frame::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 240, 255, 0.6);
+}
+
+/* Table Layout */
+.orderbook-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  text-align: center !important;
+  font-size: 0.78rem !important;
+  margin: 0 !important;
+  table-layout: fixed !important;
+}
+
+.orderbook-table thead tr {
+  background: linear-gradient(180deg, #202636 0%, #141822 100%) !important;
+  border-bottom: 1.5px solid rgba(0, 240, 255, 0.28) !important;
+}
+
+.orderbook-table th {
+  padding: 8px 6px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.66rem !important;
+  font-weight: 700 !important;
+  color: #94a3b8 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.4px !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-bottom: 1.5px solid rgba(0, 240, 255, 0.25) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+}
+
+.orderbook-table th:last-child {
+  border-right: none !important;
+}
+
+.orderbook-table td {
+  padding: 7px 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+  vertical-align: middle !important;
+  text-align: center !important;
+  color: #cbd5e1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  transition: background 0.15s ease !important;
+}
+
+.orderbook-table td:last-child {
+  border-right: none !important;
+}
+
+.orderbook-table tbody tr:hover td {
+  background: rgba(0, 240, 255, 0.035) !important;
+}
+
+/* Capsule Badges */
+.ob-badge-capsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}

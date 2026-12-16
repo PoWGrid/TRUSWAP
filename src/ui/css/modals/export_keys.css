@@ -1,0 +1,295 @@
+
+.mecha-export-group {
+  margin-bottom: 11px;
+}
+
+.mecha-export-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 26px;
+  min-height: 26px;
+  max-height: 26px;
+  margin-bottom: 5px;
+  box-sizing: border-box;
+}
+
+.mecha-export-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: var(--font-sans);
+}
+
+.mecha-mini-btn {
+  background: linear-gradient(180deg, #2b3342 0%, #161922 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 4px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 2px 4px rgba(0, 0, 0, 0.4);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+
+#btn-toggle-privhex,
+#btn-toggle-privwif,
+#btn-toggle-base-priv-modal {
+  min-width: 72px;
+}
+
+#btn-toggle-mnemonic,
+#btn-toggle-base-mnemonic {
+  min-width: 110px;
+}
+
+.mecha-mini-btn:hover {
+  background: linear-gradient(180deg, #374256 0%, #1e2432 100%);
+  border-color: rgba(244, 63, 94, 0.6);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.35);
+}
+
+.mecha-export-track {
+  background: #0c0f16;
+  background-image: radial-gradient(circle at center, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 4px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  display: flex;
+  align-items: center;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.mecha-export-track:hover {
+  border-color: rgba(244, 63, 94, 0.45);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 10px rgba(244, 63, 94, 0.15);
+}
+
+.mecha-export-text {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: all;
+  letter-spacing: -0.2px;
+  width: 100%;
+  height: 36px;
+  line-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.mecha-export-track.multi-line {
+  align-items: flex-start;
+  padding: 10px 12px;
+  overflow: hidden !important;
+  overflow-y: hidden !important;
+  box-sizing: border-box;
+}
+
+.mecha-export-track.multi-line.base-mnemonic-track,
+.mecha-export-track.multi-line.solana-mnemonic-track {
+  height: 62px;
+  min-height: 62px;
+  max-height: 62px;
+}
+
+.mecha-export-track.multi-line.tru-mnemonic-track {
+  height: 98px;
+  min-height: 98px;
+  max-height: 98px;
+}
+
+.mecha-export-text.multi-line {
+  white-space: normal;
+  line-height: 1.45;
+  word-break: break-word;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+  height: 100%;
+  width: 100%;
+  display: block;
+  overflow: hidden;
+}
+
+.export-blur {
+  filter: blur(5px);
+  user-select: none;
+  transition: filter 0.2s ease;
+}
+
+
+/* Modal Responsive Rules */
+@media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 10px 6px;
+  }
+  .modal-card {
+    padding: 14px 12px;
+    width: 98%;
+    border-radius: 16px;
+    max-height: calc(100vh - 20px);
+  }
+  .modal-tabs {
+    margin: -14px -12px 12px -12px;
+    padding: 0;
+    border-radius: 15px 15px 0 0;
+  }
+  .modal-tab-pane {
+    height: auto;
+    min-height: auto;
+    max-height: calc(100vh - 70px);
+  }
+  #vtab-pane-withdraw,
+  #btab-pane-withdraw,
+  #stab-pane-withdraw {
+    min-height: auto;
+    padding: 0 2px 4px 2px;
+  }
+  .modal-breakdown-box {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+  .modal-submit-btn {
+    height: 44px;
+    font-size: 0.92rem;
+  }
+  .modal-tab-btn {
+    padding: 10px 4px 9px 4px;
+    font-size: 0.73rem;
+    gap: 4px;
+  }
+  .modal-tab-close-btn {
+    flex: 0 0 36px;
+    min-width: 36px;
+    min-height: 38px;
+    font-size: 1.2rem;
+    border-top-right-radius: 15px;
+  }
+  .mecha-addr-track {
+    padding: 6px 6px 6px 10px;
+  }
+  .mecha-addr-code {
+    font-size: 0.8rem;
+  }
+  .mecha-copy-btn {
+    padding: 5px 10px;
+    font-size: 0.76rem;
+  }
+  .mecha-balance-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .mecha-balance-val {
+    font-size: 0.86rem;
+  }
+  .mecha-qr-canvas {
+    min-width: 148px;
+    min-height: 148px;
+  }
+  .utxo-table th {
+    padding: 8px 4px;
+    font-size: 0.65rem;
+  }
+  .utxo-table td {
+    padding: 9px 4px;
+    font-size: 0.70rem;
+  }
+  .utxo-table th:first-child,
+  .utxo-table td:first-child {
+    padding-left: 8px;
+  }
+  .utxo-table th:last-child,
+  .utxo-table td:last-child {
+    padding-right: 10px;
+  }
+  .badge-confs {
+    padding: 2px 5px;
+    font-size: 0.65rem;
+    gap: 3px;
+  }
+  .mecha-security-banner {
+    padding: 6px 10px;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .mecha-sec-icon {
+    font-size: 0.95rem;
+  }
+  .mecha-sec-body {
+    font-size: 0.7rem;
+  }
+  .mecha-export-group {
+    margin-bottom: 8px;
+  }
+  .mecha-export-label {
+    font-size: 0.68rem;
+  }
+  .mecha-mini-btn {
+    height: 22px;
+    min-height: 22px;
+    max-height: 22px;
+    padding: 0 7px;
+    font-size: 0.7rem;
+  }
+  #btn-toggle-privhex,
+  #btn-toggle-privwif,
+  #btn-toggle-base-priv-modal {
+    min-width: 64px;
+  }
+  #btn-toggle-mnemonic,
+  #btn-toggle-base-mnemonic {
+    min-width: 96px;
+  }
+  .mecha-export-track {
+    height: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    padding: 0 10px;
+  }
+  .mecha-export-text {
+    height: 32px;
+    line-height: 32px;
+    font-size: 0.74rem;
+  }
+  .mecha-export-track.multi-line {
+    padding: 8px 10px;
+    overflow: hidden !important;
+    overflow-y: hidden !important;
+  }
+  .mecha-export-track.multi-line.base-mnemonic-track,
+  .mecha-export-track.multi-line.solana-mnemonic-track {
+    height: 56px;
+    min-height: 56px;
+    max-height: 56px;
+  }
+  .mecha-export-track.multi-line.tru-mnemonic-track {
+    height: 90px;
+    min-height: 90px;
+    max-height: 90px;
+  }
+}

@@ -1,106 +1,35 @@
-# Chapter 1: Introduction & Concepts
+# 1. Architecture & Networks
 
-TRUSWAP is an application that allows two people to trade cryptocurrency directly with each other across different blockchains. It connects **Tokenized Real Utility ($TRU)**, a Proof-of-Work coin, with **USD Coin ($USDC)** on Base, an Ethereum Layer-2 network.
+TRUSWAP `v1.3.0` is structured as a single Rust library crate (`crate-type = ["cdylib", "rlib"]`) compiled into both standalone desktop executables (`truswap`) and the Android native library (`libtruswap.so`).
 
----
+## Runtime Modes
 
-## The Problem: Why Traditional Exchanges and Bridges Are Risky
+1. **Standard Wallet & Swap Node (Desktop / Android):** Runs the local Axum HTTP/WebSocket server (default bind `127.0.0.1:8899`), manages the encrypted multi-chain vault, synchronizes headers and UTXOs over TRU P2P (`21833`), tracks Base and Solana HTLC states via JSON-RPC, and connects to the relay orderbook over WSS.
+2. **Relay & Explorer Mode (`--relay`):** Hosts the public relay orderbook WebSocket server and read-only TRU Blockchain Explorer (`body[data-relay="true"]`) on a dedicated router (`create_relay_router` in `src/relay/server/mod.rs`, without `/`, `/docs`, `/ws`, `/api/vault/*`, `/explorer/api/address/:address/utxos`, or broadcast routes). Navigation elements for wallet/market trading (`#header-swap-market-btn`, `.swap-market-btn`, `#footer-book-dot`, `#footer-book-link`, `#mobile-bottom-nav`) are hidden via `apply_relay_explorer_overrides`.
 
-When you want to trade between two different blockchains, you usually have three options — and all three carry significant risks:
+## Settlement Networks
 
-1. **Centralized Exchanges (CEXs)**:
-   - You deposit your coins into the exchange's wallet.
-   - While your coins are there, you do not own them — the exchange does ("not your keys, not your coins").
-   - If the exchange goes bankrupt, gets hacked, or freezes withdrawals, your funds can disappear.
-2. **Wrapped Tokens (like wBTC or wTRU)**:
-   - A custodian locks real coins on one chain and issues "wrapped" IOU tokens on another chain.
-   - If the custodian is dishonest or their reserve wallet is compromised, the wrapped token loses all its backing and becomes worthless.
-3. **Cross-Chain Bridges**:
-   - Bridges use multi-signature wallets or smart contracts to move value.
-   - Over the years, bridge exploits have been responsible for billions of dollars in losses due to smart contract bugs and stolen signing keys.
+TRUSWAP connects directly to production settlement networks across all supported chains:
 
----
+- **TRU Mainnet:** UTXO network (P2P port `21833`, wire magic `0xec7c8fb9`, P2PKH prefix `T`).
+- **Base Mainnet:** EVM Layer-2 (`Chain ID 8453`).
+- **Solana Mainnet-Beta:** SPL Layer-1 (`Chain ID 101`).
+- **Relay Orderbook:** Default relay endpoint is `wss://tru.powgrid.xyz/orderbook`. Orders carry explicit `chain` (`"base"` or `"solana"`) metadata to prevent cross-network mismatches.
 
-## The Solution: How Atomic Swaps Work
+## Supported Swap Directions
 
-In computer science, an **atomic** operation is an all-or-nothing event. It either completes 100%, or it gets cancelled completely. There is never an in-between state.
+| Order Side (`RelayOrderSide`) | Maker Deposits | Taker Deposits | Supported Counter-Chains |
+| --- | --- | --- | --- |
+| `SELL_TRU` | TRU (`OP_CLTV` HTLC) | USDC (`BaseHTLC` or `solana_htlc`) | Base, Solana |
+| `BUY_TRU` | USDC (`BaseHTLC` or `solana_htlc`) | TRU (`OP_CLTV` HTLC) | Base, Solana |
 
-An **Atomic Swap** allows you and a counterparty to trade across two separate blockchains without an escrow agent or middleman:
+## Local Server Surface (`src/api/routes/router.rs`)
 
-- **If everything goes right**: You get the counterparty's coins, and they get yours at the exact same moment.
-- **If anything goes wrong**: Either person disconnects, changes their mind, or tries to cheat — the built-in timer expires, and both people get their original funds back automatically.
-<div class="cyber-diagram-box">
-  <div class="diagram-title-bar">
-    <span class="diagram-tag">ATOMIC SETTLEMENT</span>
-    <span class="diagram-heading">All-or-Nothing Swap Outcomes</span>
-  </div>
+HTTP traffic is partitioned into public read-only/asset routes and token-authenticated routes:
 
-  <div class="outcome-grid">
-    <div class="outcome-card success">
-      <div class="outcome-header">
-        <span class="outcome-icon">✅</span>
-        <span class="outcome-title">Trade Succeeds</span>
-      </div>
-      <div class="outcome-condition">Secret preimage revealed on Base within time window</div>
-      <ul class="outcome-points">
-        <li><strong>Alice</strong> gets USDC on Base</li>
-        <li><strong>Bob</strong> gets TRU on TRU blockchain</li>
-        <li>Atomic settlement completed without intermediaries</li>
-      </ul>
-    </div>
-
-    <div class="outcome-divider-badge">OR</div>
-
-    <div class="outcome-card refund">
-      <div class="outcome-header">
-        <span class="outcome-icon">⏱️</span>
-        <span class="outcome-title">Trade Cancels</span>
-      </div>
-      <div class="outcome-condition">Counterparty disappears or timer expires</div>
-      <ul class="outcome-points">
-        <li><strong>Alice</strong> claims full refund of her TRU</li>
-        <li><strong>Bob</strong> claims full refund of his USDC</li>
-        <li>Zero funds lost — guaranteed by cryptography</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
----
-
-## The Two Blockchains TRUSWAP Connects
-
-TRUSWAP bridges two very different blockchain technologies:
-
-### 1. Tokenized Real Utility ($TRU)
-- **Type**: Proof-of-Work (PoW) blockchain, similar to Bitcoin.
-- **Accounting Model**: UTXO (Unspent Transaction Output) — coins exist as discrete outputs from previous transactions.
-- **Scripting Language**: Bitcoin-compatible Forth-like stack scripts. Supports hash checks (`OP_HASH160`) and time checks (`OP_CHECKLOCKTIMEVERIFY`).
-- **P2P Network**: Communicates directly with TRU network nodes over TCP port `21833`.
-
-### 2. Base (Ethereum Layer-2)
-- **Type**: Optimistic Rollup that settles transactions on Ethereum Layer-1.
-- **Accounting Model**: Account balance model with smart contracts (EVM).
-- **Speed & Cost**: 2-second block times and sub-cent gas fees.
-- **Stablecoin**: Official Circle USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`), pegged 1:1 to the US Dollar.
-
----
-
-## Who Uses TRUSWAP?
-
-1. **Proof-of-Work Miners**:
-   - You mine TRU using mining pools or independent nodes and receive native block rewards.
-   - You want to convert mined TRU into stable USD Coin (USDC) on Base without giving your coins to a centralized exchange, paying high withdrawal fees, or undergoing KYC identity checks.
-2. **Crypto Traders & Buyers**:
-   - You hold USDC on Base (Coinbase, Uniswap, or MetaMask) and want to purchase native Proof-of-Work TRU.
-   - You receive real Layer-1 coins directly into your own private keys, rather than an IOU or wrapped synthetic token.
-
----
-
-## How TRUSWAP Is Built
-
-- **Single Self-Contained Binary**: TRUSWAP contains its own TRU SPV light client, Base transaction signer, orderbook communicator, and local web dashboard.
-- **Dual-Vault Key Management**: Generates and manages both your TRU keys (24-word phrase or WIF) and your Base keys (12-word phrase) locally in an encrypted file (`vault.dat`).
-- **No Java on Android**: On Android, TRUSWAP runs as a native Linux binary (`aarch64`), accessing the camera and network directly through system C libraries for faster startup and lower battery usage.
-- **Unified Terminal Web Interface**: When launched, it opens a local web dashboard (`http://127.0.0.1:8899`) with live balance cards, limit order form, real-time spot orderbook, and an integrated blockchain explorer (`/explorer`).
-- **Fully Transparent**: You can inspect active swaps, raw transaction scripts, and block headers in the built-in blockchain explorer at any time.
+- **Public UI & Read Routes:** `/`, `/explorer`, `/explorer/`, `/docs`, `/favicon.ico`, `/explorer/favicon.ico`, `/css/*`, `/js/*`, `/explorer/css/*`, `/explorer/js/*`, discrete `/images/tru-icon-{48,128}.{avif,webp,png}` assets (`TRU_ICON_ASSETS`), `/api/ping`, `/api/startup_status`, `/api/orderbook`, `/api/mempool`, `/api/blocks`, `/api/transactions`, `/api/block/:query`, `/api/tx/:txid`, `/api/explorer/{stats,search}`, and read-only `/explorer/api/` `GET` endpoints (`/explorer/api/{stats,explorer/stats,search,explorer/search,blocks,transactions,block/:query,tx/:txid,mempool,address/:address/utxos}`).
+- **Protected Routes (`require_auth` middleware):**
+  - Vault & Multi-Account: `/api/vault/status`, `/api/vault/estimate-fee`, `/api/vault/base-gas-estimate`, `/api/vault/withdraw`, `/api/vault/withdraw-base`, `/api/vault/withdraw-solana`, `/api/vault/withdraw-pending-base`, `/api/vault/withdraw-pending-solana`, `/api/vault/export`, `/api/vault/secure_flag`, `/api/vault/accounts`, `/api/vault/accounts/create`, `/api/vault/accounts/switch`, `/api/vault/accounts/delete`, `/api/vault/accounts/rename`, `/api/vault/import_seed`, and `/api/vault/derive_preview`.
+  - Swaps & Orderbook: `/api/swaps/ledger`, `/api/swap/secret`, `/api/swap/base-status`, `/api/swap/abort`, `/api/swap/release`, and `/api/orderbook/` mutating actions (`create`, `import`, `cancel`, `match`, `take`).
+  - Broadcast & Utilities: `POST /api/broadcast`, `POST /explorer/api/broadcast`, `/api/automation/logs`, and `/api/open_browser`.
+- **WebSocket (`/ws`):** Permits absent `Origin` (native clients) while validating non-empty `Origin` headers against the bound host (`is_allowed_origin`), configures `65,536`-byte max frame size (`131,072`-byte Axum message cap; inbound `Message::Text` frames exceeding `65,536` bytes are dropped in `handle_socket`), and allows unauthenticated connections read-only snapshot/`ping`/`req_orderbook`/`req_mempool` messages while gating private vault/trade actions behind `truswap_auth` cookie, `?token=`, first-frame `{"action":"auth","token":...}`, or inline `"token"`.

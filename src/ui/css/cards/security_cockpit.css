@@ -1,0 +1,241 @@
+
+.hist-amt-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hist-amt-label {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.4px;
+}
+
+.hist-amt-value {
+  font-family: var(--font-mono);
+  font-size: clamp(0.78rem, 2.6vw, 0.90rem);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hist-tru-val {
+  color: #fbbf24;
+}
+
+.hist-usdc-val {
+  color: #38bdf8;
+}
+
+.hist-unit {
+  font-size: 0.62rem;
+  color: #94a3b8;
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+.hist-swap-arrow {
+  color: #64748b;
+  font-size: 0.90rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.hist-rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  width: 100%;
+}
+
+.hist-rate-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.hist-rate-val {
+  color: #a7f3d0;
+  font-weight: 700;
+}
+
+/* Card Details (Vertical Stacked Records) */
+.hist-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: rgba(15, 23, 42, 0.45);
+  border-radius: 6px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hist-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hist-detail-label {
+  color: #94a3b8;
+  font-weight: 600;
+  flex-shrink: 0;
+  min-width: 62px;
+  font-size: 0.63rem;
+}
+
+.hist-detail-val {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.hist-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.63rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.hist-badge-tru {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24 !important;
+}
+
+.hist-badge-tru:hover {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: #fbbf24;
+  color: #fde68a !important;
+}
+
+.hist-badge-base {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #60a5fa !important;
+}
+
+.hist-badge-base:hover {
+  background: rgba(59, 130, 246, 0.25);
+  border-color: #60a5fa;
+  color: #93c5fd !important;
+}
+
+.hist-badge-claim {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399 !important;
+}
+
+.hist-badge-claim:hover {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #34d399;
+  color: #6ee7b7 !important;
+}
+
+.hist-badge-hash {
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1 !important;
+}
+
+.hist-badge-hash:hover {
+  background: rgba(148, 163, 184, 0.2);
+  border-color: #cbd5e1;
+  color: #ffffff !important;
+}
+
+.hist-tx-mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.2px;
+  font-size: 0.63rem;
+}
+
+.hist-status-capsule-active {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.63rem;
+  letter-spacing: 0.2px;
+}
+
+.hist-status-note {
+  font-size: 0.63rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.hist-status-note.note-warning {
+  color: #fbbf24;
+}
+
+.hist-status-note.note-info {
+  color: #60a5fa;
+}
+
+/* Card Action Button Row */
+.hist-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 1px;
+  box-sizing: border-box;
+}
+
+.hist-action-btn {
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: none;
+  font-weight: 700;
+  font-size: 0.70rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.hist-btn-green {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+}
+
+.hist-btn-green:hover {
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.6);
+  transform: translateY(-1px);
+}

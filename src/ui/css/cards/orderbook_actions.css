@@ -1,0 +1,246 @@
+
+.btn-swap-sell:hover {
+  background: linear-gradient(135deg, #ffc72e 0%, #fb7185 100%) !important;
+  color: #0a0103 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 24px rgba(244, 63, 94, 0.6) !important;
+}
+
+/* --- Orderbook Direct Take Buttons --- */
+.ob-btn-buy {
+  background: rgba(0, 230, 118, 0.12) !important;
+  border: 1.2px solid #00e676 !important;
+  color: #00e676 !important;
+  box-shadow: 0 0 8px rgba(0, 230, 118, 0.25) !important;
+  padding: 3px 8px !important;
+  font-size: 0.72rem !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.ob-btn-buy:hover {
+  background: #00e676 !important;
+  color: #051a10 !important;
+  box-shadow: 0 0 14px rgba(0, 230, 118, 0.65) !important;
+  transform: translateY(-1px) !important;
+}
+
+.ob-btn-sell {
+  background: rgba(244, 63, 94, 0.12) !important;
+  border: 1.2px solid #f43f5e !important;
+  color: #f43f5e !important;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.25) !important;
+  padding: 3px 8px !important;
+  font-size: 0.72rem !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.ob-btn-sell:hover {
+  background: #f43f5e !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.65) !important;
+  transform: translateY(-1px) !important;
+}
+
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.status-active { background: rgba(0, 230, 118, 0.15); color: #00e676; border: 1px solid rgba(0, 230, 118, 0.3); }
+.status-expiring { background: rgba(255, 184, 0, 0.15); color: #ffb800; border: 1px solid rgba(255, 184, 0, 0.3); }
+.status-expired { background: rgba(140, 155, 165, 0.15); color: #8c9ba5; border: 1px solid rgba(140, 155, 165, 0.3); }
+.status-claimed { background: rgba(0, 82, 255, 0.15); color: #5d93ff; border: 1px solid rgba(0, 82, 255, 0.3); }
+.status-refunded { background: rgba(200, 80, 255, 0.15); color: #df70ff; border: 1px solid rgba(200, 80, 255, 0.3); }
+
+.order-hash {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 900px) {
+  .orderbook-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .orderbook-tabs {
+    width: 100%;
+  }
+  .orderbook-frame::before,
+  .orderbook-frame::after {
+    display: none !important;
+  }
+}
+
+/* Swap Station & Wizard Grid */
+.swap-station-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .swap-station-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .section-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .filter-tabs {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .orderbook-frame {
+    min-height: 220px !important;
+    max-height: 440px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .ob-tab-text-full {
+    display: none !important;
+  }
+  .ob-tab-text-short {
+    display: inline !important;
+  }
+  .orderbook-tabs {
+    width: 100% !important;
+    padding: 3px !important;
+    gap: 3px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .ob-tab-btn {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 5px 4px !important;
+    font-size: 0.69rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 3px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+  }
+  #tab-inprogress {
+    flex: 1.35 1 auto !important;
+  }
+  .ob-tab-btn.no-icon svg,
+  .ob-tab-btn.no-icon .tab-dot {
+    display: none !important;
+  }
+  .ob-tab-btn svg {
+    margin-right: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .ob-tab-btn .tab-badge-pill {
+    min-width: 16px !important;
+    height: 16px !important;
+    line-height: 14px !important;
+    padding: 0 4px !important;
+    font-size: 0.61rem !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .orderbook-table th {
+    padding: 6px 3px !important;
+    font-size: 0.61rem !important;
+    letter-spacing: 0.2px !important;
+  }
+  .tru-vault-card,
+  .base-vault-card,
+  .glass-card {
+    padding: 16px 14px 16px 14px !important;
+  }
+}
+
+.input-group {
+  margin-bottom: 18px;
+}
+
+.input-label {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+  display: block;
+  font-weight: 600;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.custom-input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  padding-right: 64px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  outline: none;
+  transition: border-color 0.2s;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.custom-input::-webkit-outer-spin-button,
+.custom-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.custom-input:focus {
+  border-color: var(--accent-cyan);
+}
+
+.input-adornment {
+  position: absolute;
+  right: 16px;
+  color: var(--text-dim);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Protocol Lifecycle Visualizer */
+.protocol-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 10px;
+}

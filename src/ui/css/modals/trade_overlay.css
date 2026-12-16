@@ -1,0 +1,240 @@
+
+/* --- Global Modal Overlay for Take Order & Trading Modals --- */
+.modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(4, 7, 13, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 100000 !important;
+}
+
+.modal-overlay .modal-card {
+  margin: auto !important;
+  position: relative !important;
+  z-index: 100001 !important;
+  box-shadow: 
+    0 30px 60px -12px rgba(0, 0, 0, 0.95),
+    0 0 50px -10px rgba(0, 240, 255, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Order Cancellation Button */
+.ob-btn-cancel {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border: 1.2px solid #ef4444 !important;
+  color: #fca5a5 !important;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.25) !important;
+  padding: 3px 8px !important;
+  font-size: 0.72rem !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+  display: inline-block;
+  white-space: nowrap;
+  transition: all 0.2s ease !important;
+}
+
+.ob-btn-cancel:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.65) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ==========================================================================
+   Take Order / Swap Execution Modal (Mecha Cockpit Mockup Design)
+   ========================================================================== */
+
+.take-order-backdrop {
+  z-index: 100000 !important;
+}
+
+.take-order-modal-card {
+  position: relative;
+  background: 
+    linear-gradient(180deg, #272d3a 0%, #1b202a 38%, #11141b 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 4px);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  border-radius: 20px;
+  padding: 22px 26px;
+  width: 95%;
+  max-width: 580px;
+  box-shadow: 
+    0 32px 75px -12px rgba(0, 0, 0, 0.95),
+    0 0 50px -10px rgba(0, 210, 255, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  user-select: none;
+}
+
+/* 5-segment top status pill track */
+.take-modal-track-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.take-modal-track-segment {
+  height: 5px;
+  flex: 1;
+  border-radius: 3px;
+}
+
+.take-modal-track-segment.seg-green {
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+}
+
+.take-modal-track-segment.seg-yellow {
+  background: #eab308;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.75);
+}
+
+.take-modal-track-segment.seg-orange {
+  background: #f97316;
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.75);
+}
+
+.take-modal-track-segment.seg-red {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+}
+
+.take-modal-track-segment.seg-dark {
+  background: #252e3d;
+}
+
+/* Header */
+.take-modal-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.take-modal-header-icon {
+  font-size: 1.45rem;
+  color: #f59e0b;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.65));
+}
+
+.take-modal-header-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  letter-spacing: 0.2px;
+}
+
+/* Glowing Neon Cyan Amounts Card */
+.take-modal-amounts-box {
+  background: linear-gradient(180deg, #171c26 0%, #10131a 100%);
+  border: 1.6px solid #00d2ff;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  box-shadow: 
+    0 0 16px rgba(0, 210, 255, 0.28),
+    inset 0 0 16px rgba(0, 210, 255, 0.06);
+}
+
+.take-modal-amount-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.take-modal-amount-row:first-child {
+  margin-bottom: 14px;
+}
+
+.take-modal-amount-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.take-modal-amount-val-send {
+  font-family: var(--font-mono), monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #00d2ff;
+  text-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
+}
+
+.take-modal-amount-val-recv {
+  font-family: var(--font-mono), monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #f59e0b;
+  text-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+/* Metadata Details Grid */
+.take-modal-details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.take-modal-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.take-modal-detail-label {
+  color: #cbd5e1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.take-modal-pill-badge {
+  background: #0f131a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 360px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.take-modal-detail-val {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.take-modal-detail-val.val-gold {
+  color: #fbbf24;
+  font-weight: 500;
+}

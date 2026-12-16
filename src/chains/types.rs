@@ -9,6 +9,8 @@ pub enum ChainId {
     OptimismSepolia,
     EthereumSepolia,
     EthereumMainnet,
+    SolanaMainnet,
+    SolanaDevnet,
     Custom(u64),
 }
 
@@ -21,6 +23,8 @@ impl ChainId {
             ChainId::OptimismSepolia => 11155420,
             ChainId::EthereumSepolia => 11155111,
             ChainId::EthereumMainnet => 1,
+            ChainId::SolanaMainnet => 101,
+            ChainId::SolanaDevnet => 103,
             ChainId::Custom(id) => *id,
         }
     }
@@ -33,20 +37,22 @@ impl ChainId {
             ChainId::OptimismSepolia => "Optimism",
             ChainId::EthereumSepolia => "Ethereum",
             ChainId::EthereumMainnet => "Ethereum",
+            ChainId::SolanaMainnet => "Solana",
+            ChainId::SolanaDevnet => "Solana Devnet",
             ChainId::Custom(_) => "Custom EVM",
         }
     }
 
     pub fn default_explorer(&self) -> &'static str {
-        match self {
-            ChainId::BaseMainnet => "https://basescan.org",
-            ChainId::BaseSepolia => "https://sepolia.basescan.org",
-            ChainId::ArbitrumSepolia => "https://sepolia.arbiscan.io",
-            ChainId::OptimismSepolia => "https://sepolia-optimism.etherscan.io",
-            ChainId::EthereumSepolia => "https://sepolia.etherscan.io",
-            ChainId::EthereumMainnet => "https://etherscan.io",
-            ChainId::Custom(_) => "https://basescan.org",
-        }
+        crate::config::networks::explorer_base_url(*self)
+    }
+
+    pub fn is_solana(&self) -> bool {
+        matches!(self, ChainId::SolanaMainnet | ChainId::SolanaDevnet)
+    }
+
+    pub fn is_evm(&self) -> bool {
+        !self.is_solana()
     }
 }
 

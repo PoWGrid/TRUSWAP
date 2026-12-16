@@ -1,0 +1,70 @@
+  <footer id="app-footer">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+      <span>TRUSWAP v1.3.0 • Atomic Swaps • TRU Community Market</span>
+      <span style="color: var(--card-border);">•</span>
+      <a href="/docs" style="color: var(--accent-cyan); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.22); transition: all 0.2s ease;" onmouseover="this.style.borderColor='var(--accent-cyan)'; this.style.boxShadow='0 0 10px rgba(0,240,255,0.3)';" onmouseout="this.style.borderColor='rgba(0, 240, 255, 0.22)'; this.style.boxShadow='none';" title="Read The TRUSWAP Book — Comprehensive Guide & Architecture">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>The TRUSWAP Book</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Cyberpunk Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mobile-nav-item" id="mob-nav-account" onclick="handleMobileNav('account')" title="Account Manager">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>Account</span>
+    </button>
+
+    <button type="button" class="mobile-nav-item active" id="mob-nav-wallets" onclick="handleMobileNav('wallets')" title="TRU, Base &amp; Solana Wallets">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+        <line x1="2" y1="10" x2="22" y2="10"></line>
+      </svg>
+      <span>Wallets</span>
+    </button>
+
+    <button type="button" class="mobile-nav-item" id="mob-nav-swap" onclick="handleMobileNav('swap')" title="Spot Trading & Swaps">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 10h14l-4-4"></path>
+        <path d="M17 14H3l4 4"></path>
+      </svg>
+      <span>Swap</span>
+    </button>
+
+    <a href="/explorer" class="mobile-nav-item" id="mob-nav-explorer" title="TRU Blockchain Explorer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <span>Explorer</span>
+    </a>
+
+    <a href="/docs" class="mobile-nav-item" id="mob-nav-docs" title="The TRUSWAP Book">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <span>Book</span>
+    </a>
+  </nav>
+
+  <!-- Injected Session Token placeholder -->
+  <script>
+    let sessionToken = "";
+    window.sessionToken = sessionToken;
+  </script>
+
+  <!-- Modular Application Scripts -->
+  <script src="/js/config.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/orderbook.js"></script>
+  <script src="/js/swap.js"></script>
+  <script src="/js/vault.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

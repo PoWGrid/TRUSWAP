@@ -1,0 +1,250 @@
+
+.btn-outline {
+  background: linear-gradient(180deg, #1e2432 0%, #121620 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e2e8f0 !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+}
+
+.btn-outline:hover {
+  background: linear-gradient(180deg, #273042 0%, #161b26 100%) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25) !important;
+  transform: translateY(-1px);
+}
+
+.btn-outline:active {
+  transform: translateY(0);
+}
+
+/* --- Mecha Modal Action Buttons --- */
+.mecha-modal-action-btn {
+  flex: 1;
+  height: 42px;
+  min-height: 42px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.mecha-modal-action-btn.btn-cyan {
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.mecha-modal-action-btn.btn-cyan:hover {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  border-color: #38bdf8;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.mecha-modal-action-btn.btn-dark {
+  background: linear-gradient(180deg, #1f2633 0%, #121620 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.mecha-modal-action-btn.btn-dark:hover {
+  background: linear-gradient(180deg, #2a3447 0%, #171d2a 100%);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+  transform: translateY(-1px);
+}
+
+.mecha-modal-action-btn.btn-danger {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.mecha-modal-action-btn.btn-danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  border-color: #f87171;
+  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.mecha-modal-action-btn.btn-danger:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.mecha-mini-btn-danger {
+  color: #ef4444 !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+
+.mecha-mini-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4) !important;
+}
+
+.mecha-modal-action-btn:active {
+  transform: translateY(0);
+}
+
+/* --- Account Manager Dedicated Mecha Styles --- */
+.account-manager-card {
+  max-width: 500px !important;
+  width: 95% !important;
+}
+
+.import-seed-card,
+.account-manager-card,
+.delete-account-card,
+#modal-security-cockpit .modal-card {
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.account-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.account-manager-icon {
+  font-size: 1.35rem;
+  color: #38bdf8;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+}
+
+.account-manager-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  letter-spacing: 0.2px;
+}
+
+.account-manager-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  letter-spacing: 0.3px;
+  margin-top: 1px;
+}
+
+.account-card-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #161b25 0%, #0e1118 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: default;
+}
+
+.account-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.account-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.account-addr-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+.account-addr-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 2px 3px;
+  transition: background 0.15s ease;
+  overflow: hidden;
+}
+
+.account-addr-line:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.account-addr-tag {
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+  min-width: 32px;
+}
+
+.account-addr-tag.tag-tru {
+  color: #f59e0b;
+}
+
+.account-addr-tag.tag-base {
+  color: #38bdf8;
+}
+
+.account-addr-tag.tag-sol {
+  color: #14F195;
+}
+
+.account-addr-sep {
+  color: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+  font-size: 0.72rem;
+}
+
+.account-addr-val {
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.2px;
+}
+
+.account-card-row.active .account-addr-val {
+  color: #cbd5e1;
+}

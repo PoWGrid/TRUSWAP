@@ -1,0 +1,268 @@
+/* Grid for Wallets / Vaults */
+.wallets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1100px) {
+  .wallets-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.glass-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card:hover {
+  border-color: var(--card-hover);
+}
+
+/* --- TRU Vault Bespoke Mecha / Brushed Titanium Theme --- */
+.tru-vault-card {
+  position: relative;
+  background: 
+    linear-gradient(180deg, #282c35 0%, #171920 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 20px !important;
+  padding: 24px 26px 20px 26px !important;
+  box-shadow: 
+    0 24px 50px -12px rgba(0, 0, 0, 0.85),
+    0 0 50px -10px rgba(245, 158, 11, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tru-vault-card::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 10%;
+  right: 10%;
+  height: 60px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.45) 0%, rgba(245, 158, 11, 0.1) 50%, transparent 75%);
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* --- Base Vault Card --- */
+.base-vault-card {
+  box-shadow: 
+    0 24px 50px -12px rgba(0, 0, 0, 0.85),
+    0 0 50px -10px rgba(0, 82, 255, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
+}
+
+.base-vault-card::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 10%;
+  right: 10%;
+  height: 60px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 82, 255, 0.45) 0%, rgba(0, 82, 255, 0.1) 50%, transparent 75%) !important;
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* --- Solana Vault Card --- */
+.solana-vault-card {
+  box-shadow: 
+    0 24px 50px -12px rgba(0, 0, 0, 0.85),
+    0 0 50px -10px rgba(20, 241, 149, 0.3),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16) !important;
+}
+
+.solana-vault-card::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 10%;
+  right: 10%;
+  height: 60px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(153, 69, 255, 0.45) 0%, rgba(20, 241, 149, 0.15) 50%, transparent 75%) !important;
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tru-logo-coin {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 184, 0, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tru-logo-coin:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.75);
+}
+
+.tru-logo-coin picture,
+.tru-logo-img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  object-fit: contain;
+}
+
+.base-logo-square {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(0, 82, 255, 0.75));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.base-logo-square:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 16px rgba(0, 82, 255, 0.95));
+}
+
+.base-logo-square svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vault-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.vault-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vault-bolt-icon {
+  color: #ffb800;
+  font-size: 1.4rem;
+  filter: drop-shadow(0 0 8px #ffb800);
+  line-height: 1;
+}
+
+.vault-title-text {
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.3px;
+  font-family: var(--font-sans);
+}
+
+.vault-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vault-badge-pill {
+  background: rgba(22, 26, 34, 0.95);
+  border: 1px solid #d97706;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.vault-badge-pill:hover {
+  border-color: #f59e0b;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+  transform: translateY(-1px);
+}
+
+.vault-export-btn {
+  background: rgba(22, 26, 34, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.vault-export-btn:hover {
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.base-export-btn:hover {
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  color: #38bdf8 !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4) !important;
+}
+
+.solana-export-btn:hover {
+  border-color: rgba(20, 241, 149, 0.6) !important;
+  color: #14F195 !important;
+  box-shadow: 0 0 12px rgba(20, 241, 149, 0.4) !important;
+}
+
+.base-utxo-counter {
+  background: rgba(22, 26, 34, 0.95);
+  border: 1px solid #0052ff;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 82, 255, 0.28);
+  transition: all 0.2s ease;
+  font-family: var(--font-sans);
+}
+
+.base-utxo-counter:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+  transform: translateY(-1px);
+}
+
+.vault-gear-btn {
+  background: rgba(22, 26, 34, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #94a3b8;
+  width: 32px;
+  height: 29px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
